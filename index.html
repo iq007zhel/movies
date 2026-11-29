@@ -587,7 +587,7 @@ window.DEFAULT_MOVIES = [
         title: "PLOV CAT PICTURES: Премьера",
         genre: "Оригинальный фильм • 2026",
         poster: "",
-        video: "https://github.com/iq007zhel/movies/releases/download/v1/film1.mp4",
+        video: "https://archive.org/download/film2_202611/film(2).mov",
         desc: "Официальный показ киностудии PLOV CAT PICTURES ORIGINAL STUDIO."
     }
 ];
@@ -629,7 +629,7 @@ window.DEFAULT_MOVIES = [
             }
         }
 
-        return '<video src="' + url + '" controls autoplay playsinline></video>';
+        return '<video src="' + url + '" controls autoplay playsinline preload="auto"></video>';
     }
 
     function updateRealCounter(keyName, elementId, prefixText, increment) {
