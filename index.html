@@ -1,159 +1,248 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLOV CAT PICTURES ORIGINAL STUDIO — Официальный онлайн-кинотеатр</title>
-  <style>
-    :root {
-      --bg-main: #07080c;
-      --bg-card: #0e1017;
-      --bg-modal: #12151f;
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.12);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg-main); color: var(--text-main); min-height: 100vh; }
-    header {
-      position: sticky; top: 0; z-index: 40;
-      background: rgba(7, 8, 12, 0.92); backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border); padding: 14px 24px;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-badge { background: linear-gradient(135deg, #f59e0b, #d97706); color: #000; font-weight: 900; padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; }
-    .brand h1 { font-size: 1.05rem; font-weight: 800; }
-    .btn {
-      background: rgba(255, 255, 255, 0.07); color: var(--text-main); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
-    }
-    .btn:hover { background: rgba(255, 255, 255, 0.14); }
-    .btn-primary { background: var(--accent); color: #090a0f; border: none; font-weight: 800; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-like { background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #94a3b8; }
-    .btn-like.liked { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.55); color: #ef4444; cursor: default; }
-    .hero { max-width: 1120px; margin: 28px auto 12px; padding: 0 24px; }
-    .hero-tag { color: var(--accent); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; display: inline-block; }
-    .hero h2 { font-size: 1.85rem; font-weight: 800; margin-bottom: 8px; }
-    .hero p { color: var(--text-muted); font-size: 0.96rem; max-width: 640px; }
-    .admin-bar { max-width: 1120px; margin: 16px auto 0; padding: 0 24px; display: none; flex-direction: column; gap: 12px; }
-    .admin-bar.active { display: flex; }
-    .admin-stats {
-      background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 14px; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
-    }
-    .grid { max-width: 1120px; margin: 22px auto 60px; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 22px; }
-    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
-    .poster-box {
-      position: relative; aspect-ratio: 16 / 9; background: radial-gradient(circle at center, #1c2233 0%, #06070a 100%);
-      display: flex; align-items: center; justify-content: center; cursor: pointer; overflow: hidden;
-    }
-    .poster-placeholder { text-align: center; padding: 16px; }
-    .poster-placeholder span { display: block; font-size: 0.72rem; letter-spacing: 0.18em; color: var(--accent); font-weight: 800; margin-bottom: 6px; }
-    .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; gap: 10px; }
-    .card-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); }
-    .card-genre { color: var(--accent); font-weight: 700; }
-    .card-title { font-size: 1.15rem; font-weight: 800; }
-    .card-desc { color: var(--text-muted); font-size: 0.88rem; line-height: 1.45; flex: 1; }
-    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; }
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.88); backdrop-filter: blur(8px);
-      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--bg-modal); border: 1px solid var(--border); border-radius: 18px; width: 100%; max-width: 460px; padding: 22px; position: relative; }
-    .cinema-modal { max-width: 960px; padding: 18px; }
-    .close-btn { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: rgba(255,255,255,0.08); color: #fff; font-size: 1.2rem; cursor: pointer; }
-    .cinema-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 12px; overflow: hidden; margin-bottom: 14px; }
-    .cinema-player video { width: 100%; height: 100%; display: block; }
-    .cinema-meta { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; }
-    .views-pill { background: rgba(255,255,255,0.07); border: 1px solid var(--border); padding: 8px 14px; border-radius: 10px; font-size: 0.85rem; font-weight: 700; }
-    .form-group { margin-bottom: 12px; }
-    .form-group label { display: block; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 5px; }
-    .form-group input, .form-group textarea { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 10px; color: #fff; }
-  </style>
-</head>
-<body>
-  <header>
-    <div class="brand">
-      <span class="brand-badge">ORIGINAL</span>
-      <h1>PLOV CAT PICTURES ORIGINAL STUDIO</h1>
-    </div>
-    <button type="button" class="btn" onclick="toggleAdmin()">🔐 Кабинет админа</button>
-  </header>
+  <script>
+    var NS = "plovcatpicturesru2026";
+    var movies = [
+      {
+        id: 1732780000001,
+        title: "PLOV CAT PICTURES: Премьера",
+        genre: "Оригинальный фильм • 2026",
+        video: "https://archive.org",
+        desc: "Официальный показ киностудии PLOV CAT PICTURES ORIGINAL STUDIO."
+      }
+    ];
+    var isAdmin = false;
+    var activeMovieId = null;
+    var stats = {};
 
-  <section class="hero">
-    <span class="hero-tag">Официальный кинозал</span>
-    <h2>Премьеры студии</h2>
-    <p>Эксклюзивные фильмы PLOV CAT PICTURES ORIGINAL STUDIO в оригинальном качестве.</p>
-  </section>
+    function isLiked(id) {
+      try { return localStorage.getItem("plov_ru_like_" + id) === "1"; } catch (e) { return false; }
+    }
 
-  <div class="admin-bar" id="admin-bar">
-    <div class="admin-stats">
-      <div>
-        <strong style="color:var(--accent);">Общая статистика кинотеатра</strong>
-        <div style="font-size:0.84rem;color:var(--text-muted);">Суммарные просмотры и лайки со всех устройств</div>
-      </div>
-      <div style="display:flex;gap:24px;">
-        <div><span style="font-size:0.75rem;color:var(--text-muted);display:block;">ВСЕГО ПРОСМОТРОВ</span><strong id="adm-views" style="font-size:1.35rem;color:var(--accent);">0</strong></div>
-        <div><span style="font-size:0.75rem;color:var(--text-muted);display:block;">ВСЕГО ЛАЙКОВ</span><strong id="adm-likes" style="font-size:1.35rem;color:#ef4444;">0</strong></div>
-      </div>
-    </div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap;">
-      <button type="button" class="btn btn-primary" onclick="openMovieForm(-1)">＋ Добавить фильм</button>
-      <button type="button" class="btn" onclick="exportHtml()">💾 Скачать копию сайта</button>
-    </div>
-  </div>
+    function setLiked(id) {
+      try { localStorage.setItem("plov_ru_like_" + id, "1"); } catch (e) {}
+    }
 
-  <main class="grid" id="movies-grid">
-    <article class="card">
-      <div class="poster-box" onclick="watchMovie(0)">
-        <div class="poster-placeholder"><span>PLOV CAT PICTURES</span><strong>ОФИЦИАЛЬНАЯ ПРЕМЬЕРА</strong></div>
-      </div>
-      <div class="card-body">
-        <div class="card-meta"><span class="card-genre">Оригинальный фильм • 2026</span><span id="cv-1732780000001">👁 0</span></div>
-        <h3 class="card-title">PLOV CAT PICTURES: Премьера</h3>
-        <p class="card-desc">Официальный показ киностудии PLOV CAT PICTURES ORIGINAL STUDIO.</p>
-        <div class="card-footer">
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="btn btn-primary" onclick="watchMovie(0)">▶ Смотреть</button>
-            <button type="button" class="btn btn-like" id="btn-like-1732780000001" onclick="likeMovie(1732780000001)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-              <span id="cl-1732780000001">0</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </article>
-  </main>
+    function apiHit(key, inc) {
+      var path = inc ? ("/hit/" + NS + "/" + key) : ("/get/" + NS + "/" + key);
+      return fetch("https://jasoncameron.dev" + path)
+        .then(function(r) { return r.json(); })
+        .then(function(d) { return (d && typeof d.value === "number") ? d.value : null; })
+        .catch(function() { return null; });
+    }
 
-  <div class="modal-backdrop" id="modal-watch">
-    <div class="modal-box cinema-modal">
-      <button type="button" class="close-btn" onclick="closeWatch()">×</button>
-      <div class="cinema-player" id="player-box"></div>
-      <div class="cinema-meta">
-        <div>
-          <div id="w-genre" style="color:var(--accent);font-size:0.82rem;font-weight:700;margin-bottom:4px;"></div>
-          <h2 id="w-title" style="font-size:1.45rem;margin-bottom:6px;"></h2>
-          <p id="w-desc" style="color:#cbd5e1;font-size:0.92rem;max-width:640px;"></p>
-        </div>
-        <div style="display:flex;gap:10px;align-items:center;">
-          <div class="views-pill" id="w-views">👁 Просмотры: 0</div>
-          <button type="button" class="btn btn-like" id="w-like-btn" onclick="likeCurrent()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-            <span id="w-likes">0</span>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
+    function updateTotals() {
+      var tv = 0, tl = 0;
+      for (var i = 0; i < movies.length; i++) {
+        var s = stats[movies[i].id] || { v: 0, l: 0 };
+        tv += s.v;
+        tl += s.l;
+      }
+      document.getElementById("adm-views").textContent = tv;
+      document.getElementById("adm-likes").textContent = tl;
+    }
 
-  <div class="modal-backdrop" id="modal-form">
-    <div class="modal-box">
-      <button type="button" class="close-btn" onclick="document.getElementById('modal-form').classList.remove('open')">×</button>
-      <h3 style="margin-bottom:14px;">Настройки фильма</h3>
+    function syncStats() {
+      movies.forEach(function(m) {
+        if (!stats[m.id]) stats[m.id] = { v: 0, l: 0 };
+        Promise.all([apiHit("v_" + m.id, false), apiHit("l_" + m.id, false)]).then(function(res) {
+          if (res[0] !== null) stats[m.id].v = res[0];
+          if (res[1] !== null) stats[m.id].l = res[1];
+          var cv = document.getElementById("cv-" + m.id);
+          var cl = document.getElementById("cl-" + m.id);
+          if (cv) cv.textContent = "👁 " + stats[m.id].v;
+          if (cl) cl.textContent = stats[m.id].l;
+          if (activeMovieId === m.id) {
+            document.getElementById("w-views").textContent = "👁 Просмотры: " + stats[m.id].v;
+            document.getElementById("w-likes").textContent = stats[m.id].l;
+          }
+          updateTotals();
+        });
+      });
+    }
+
+    function render() {
+      var grid = document.getElementById("movies-grid");
+      grid.innerHTML = "";
+      movies.forEach(function(m, idx) {
+        var liked = isLiked(m.id);
+        var s = stats[m.id] || { v: 0, l: 0 };
+        var card = document.createElement("article");
+        card.className = "card";
+        card.innerHTML =
+          '<div class="poster-box" onclick="watchMovie(' + idx + ')">' +
+            '<div class="poster-placeholder"><span>PLOV CAT PICTURES</span><strong>ОФИЦИАЛЬНАЯ ПРЕМЬЕРА</strong></div>' +
+          '</div>' +
+          '<div class="card-body">' +
+            '<div class="card-meta"><span class="card-genre">' + (m.genre || "") + '</span><span id="cv-' + m.id + '">👁 ' + s.v + '</span></div>' +
+            '<h3 class="card-title">' + m.title + '</h3>' +
+            '<p class="card-desc">' + (m.desc || "") + '</p>' +
+            '<div class="card-footer">' +
+              '<div style="display:flex;gap:8px;">' +
+                '<button type="button" class="btn btn-primary" onclick="watchMovie(' + idx + ')">▶ Смотреть</button>' +
+                '<button type="button" class="btn btn-like ' + (liked ? 'liked' : '') + '" id="btn-like-' + m.id + '" onclick="likeMovie(' + m.id + ')">' +
+                  '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>' +
+                  '<span id="cl-' + m.id + '">' + s.l + '</span>' +
+                '</button>' +
+              '</div>' +
+              (isAdmin ? '<button type="button" class="btn" onclick="openMovieForm(' + idx + ')">✎</button>' : '') +
+            '</div>' +
+          '</div>';
+        grid.appendChild(card);
+      });
+    }
+
+    function     var viewCountedForSession = {};
+
+    function canCountView(id) {
+      try {
+        var last = parseInt(localStorage.getItem("plov_ru_view_" + id) || "0", 10);
+        return (Date.now() - last) > 86400000;
+      } catch (e) { return true; }
+    }
+
+    function markViewCounted(id) {
+      try { localStorage.setItem("plov_ru_view_" + id, String(Date.now())); } catch (e) {}
+    }
+
+    function watchMovie(idx) {
+      var m = movies[idx];
+      if (!m) return;
+      activeMovieId = m.id;
+      if (!stats[m.id]) stats[m.id] = { v: 0, l: 0 };
+
+      document.getElementById("w-genre").textContent = m.genre || "";
+      document.getElementById("w-title").textContent = m.title || "";
+      document.getElementById("w-desc").textContent = m.desc || "";
+      document.getElementById("w-views").textContent = "👁 Просмотры: " + stats[m.id].v;
+      document.getElementById("w-likes").textContent = stats[m.id].l;
+
+      var wBtn = document.getElementById("w-like-btn");
+      if (isLiked(m.id)) wBtn.classList.add("liked"); else wBtn.classList.remove("liked");
+
+      var box = document.getElementById("player-box");
+      box.innerHTML = '<video id="active-video" src="' + m.video + '" controls autoplay playsinline preload="auto"></video>';
+      document.getElementById("modal-watch").classList.add("open");
+
+      var vid = document.getElementById("active-video");
+      if (vid && canCountView(m.id) && !viewCountedForSession[m.id]) {
+        vid.addEventListener("timeupdate", function onTime() {
+          if (vid.currentTime >= 15 && !viewCountedForSession[m.id]) {
+            viewCountedForSession[m.id] = true;
+            markViewCounted(m.id);
+            vid.removeEventListener("timeupdate", onTime);
+
+            stats[m.id].v += 1;
+            document.getElementById("w-views").textContent = "👁 Просмотры: " + stats[m.id].v;
+            render();
+            updateTotals();
+
+            apiHit("v_" + m.id, true).then(function(val) {
+              if (val !== null) {
+                stats[m.id].v = val;
+                if (activeMovieId === m.id) {
+                  document.getElementById("w-views").textContent = "👁 Просмотры: " + val;
+                }
+                var cv = document.getElementById("cv-" + m.id);
+                if (cv) cv.textContent = "👁 " + val;
+                updateTotals();
+              }
+            });
+          }
+        });
+      }
+    }
+
+    function closeWatch() {
+      activeMovieId = null;
+      document.getElementById("modal-watch").classList.remove("open");
+      document.getElementById("player-box").innerHTML = "";
+    }
+
+    function likeMovie(id) {
+      if (isLiked(id)) return;
+      setLiked(id);
+      if (!stats[id]) stats[id] = { v: 0, l: 0 };
+      stats[id].l += 1;
+      render();
+      updateTotals();
+      if (activeMovieId === id) {
+        document.getElementById("w-like-btn").classList.add("liked");
+        document.getElementById("w-likes").textContent = stats[id].l;
+      }
+      apiHit("l_" + id, true).then(function(val) {
+        if (val !== null) {
+          stats[id].l = val;
+          var cl = document.getElementById("cl-" + id);
+          if (cl) cl.textContent = val;
+          if (activeMovieId === id) document.getElementById("w-likes").textContent = val;
+          updateTotals();
+        }
+      });
+    }
+
+    function likeCurrent() {
+      if (activeMovieId) likeMovie(activeMovieId);
+    }
+
+    function toggleAdmin() {
+      if (isAdmin) {
+        isAdmin = false;
+        document.getElementById("admin-bar").classList.remove("active");
+        render();
+        return;
+      }
+      var p = prompt("Пароль администратора:");
+      if (p === "plov2026") {
+        isAdmin = true;
+        document.getElementById("admin-bar").classList.add("active");
+        updateTotals();
+        render();
+      } else if (p !== null) {
+        alert("Неверный пароль");
+      }
+    }
+
+    function openMovieForm(idx) {
+      document.getElementById("f-idx").value = idx;
+      var m = idx >= 0 ? movies[idx] : { title: "", genre: "Оригинальный фильм • 2026", video: "", desc: "" };
+      document.getElementById("f-title").value = m.title || "";
+      document.getElementById("f-genre").value = m.genre || "";
+      document.getElementById("f-video").value = m.video || "";
+      document.getElementById("f-desc").value = m.desc || "";
+      document.getElementById("modal-form").classList.add("open");
+    }
+
+    function saveMovie() {
+      var title = document.getElementById("f-title").value.trim();
+      if (!title) return alert("Введите название");
+      var idx = parseInt(document.getElementById("f-idx").value, 10);
+      var item = {
+        id: (idx >= 0 && movies[idx]) ? movies[idx].id : Date.now(),
+        title: title,
+        genre: document.getElementById("f-genre").value.trim(),
+        video: document.getElementById("f-video").value.trim(),
+        desc: document.getElementById("f-desc").value.trim()
+      };
+      if (idx >= 0) movies[idx] = item; else movies.unshift(item);
+      document.getElementById("modal-form").classList.remove("open");
+      render();
+      syncStats();
+    }
+
+    function exportHtml() {
+      var clone = document.documentElement.cloneNode(true);
+      var bar = clone.querySelector("#admin-bar");
+      if (bar) bar.classList.remove("active");
+      var blob = new Blob(["<!DOCTYPE html>\n" + clone.outerHTML], { type: "text/html;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "index.html";
+      a.click();
+    }
+
+    render();
+    syncStats();
+  </script>
+</body>
+</html>
+
 
