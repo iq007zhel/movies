@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
@@ -109,7 +109,27 @@
     </div>
   </div>
 
-  <main class="grid" id="movies-grid"></main>
+  <main class="grid" id="movies-grid">
+    <article class="card">
+      <div class="poster-box" onclick="watchMovie(0)">
+        <div class="poster-placeholder"><span>PLOV CAT PICTURES</span><strong>ОФИЦИАЛЬНАЯ ПРЕМЬЕРА</strong></div>
+      </div>
+      <div class="card-body">
+        <div class="card-meta"><span class="card-genre">Оригинальный фильм • 2026</span><span id="cv-1732780000001">👁 0</span></div>
+        <h3 class="card-title">PLOV CAT PICTURES: Премьера</h3>
+        <p class="card-desc">Официальный показ киностудии PLOV CAT PICTURES ORIGINAL STUDIO.</p>
+        <div class="card-footer">
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-primary" onclick="watchMovie(0)">▶ Смотреть</button>
+            <button type="button" class="btn btn-like" id="btn-like-1732780000001" onclick="likeMovie(1732780000001)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span id="cl-1732780000001">0</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </article>
+  </main>
 
   <div class="modal-backdrop" id="modal-watch">
     <div class="modal-box cinema-modal">
@@ -135,33 +155,4 @@
   <div class="modal-backdrop" id="modal-form">
     <div class="modal-box">
       <button type="button" class="close-btn" onclick="document.getElementById('modal-form').classList.remove('open')">×</button>
-      <h3 style="margin-bottom:14px;">Настройки фильма</h3>
-      <input type="hidden" id="f-idx" value="-1" />
-      <div class="form-group"><label>Название</label><input type="text" id="f-title" /></div>
-      <div class="form-group"><label>Жанр и год</label><input type="text" id="f-genre" /></div>
-      <div class="form-group"><label>Прямая ссылка на видео (.mp4 / .mov)</label><input type="text" id="f-video" /></div>
-      <div class="form-group"><label>Описание</label><textarea id="f-desc" rows="3"></textarea></div>
-      <button type="button" class="btn btn-primary" style="width:100%;justify-content:center;" onclick="saveMovie()">Сохранить</button>
-    </div>
-  </div>
 
-  <script>
-    var NS = "plovcatpicturesru2026";
-    var movies = [
-      {
-        id: 1732780000001,
-        title: "PLOV CAT PICTURES: Премьера",
-        genre: "Оригинальный фильм • 2026",
-        video: "https://archive.org",
-        desc: "Официальный показ киностудии PLOV CAT PICTURES ORIGINAL STUDIO."
-      }
-    ];
-    var isAdmin = false;
-    var activeMovieId = null;
-    var stats = {};
-
-    function isLiked(id) {
-      try { return localStorage.getItem("plov_ru_like_" + id) === "1"; } catch (e) { return false; }
-    }
-
-    function setLiked(id) {
