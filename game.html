@@ -52,21 +52,25 @@
 <script>
 const C=cv.getContext("2d"),W=440,H=660;
 const SRC={
-  player:"g_player.jpeg",cat:"g_cat.jpeg",cam:"g_cam.jpeg",
-  meat:"g_meat.jpeg",rice:"g_rice.jpeg",spice:"g_spice.jpeg",
-  boot:"g_boot.jpeg",pepper:"g_pepper.jpeg",bucket:"g_bucket.jpeg"
+  player:"image (84).jpeg",
+  cat:"image (85).jpeg",
+  meat:"image (86).jpeg",
+  boot:"image - 2026-12-05T171301.048.jpeg",
+  spice:"image - 2026-12-05T171456.965.jpeg",
+  pepper:"image - 2026-12-05T171640.165.jpeg",
+  cam:"image - 2026-12-05T171708.049.jpeg",
+  bucket:"image - 2026-12-05T171904.015.jpeg",
+  rice:"image - 2026-12-05T171911.298.jpeg"
 };
 const IMG={},TYPES=[
-  {k:"rice",p:10,l:0,w:24,s:62},{k:"meat",p:15,l:0,w:22,s:68},{k:"spice",p:20,l:0,w:18,s:64},
-  {k:"cat",p:50,l:0,w:8,s:84},{k:"cam",p:100,l:1,w:4,s:76},
-  {k:"boot",p:0,l:-1,w:9,s:68},{k:"pepper",p:0,l:-1,w:8,s:64},{k:"bucket",p:0,l:-1,w:7,s:66}
+  {k:"rice",e:"🍚",p:10,l:0,w:24,s:66},{k:"meat",e:"🍖",p:15,l:0,w:22,s:72},{k:"spice",e:"🌿",p:20,l:0,w:18,s:68},
+  {k:"cat",e:"🪂",p:50,l:0,w:8,s:88},{k:"cam",e:"🎥",p:100,l:1,w:4,s:80},
+  {k:"boot",e:"🥾",p:0,l:-1,w:9,s:72},{k:"pepper",e:"🌶️",p:0,l:-1,w:8,s:68},{k:"bucket",e:"🪣",p:0,l:-1,w:7,s:70}
 ];
-let loaded=0,total=Object.keys(SRC).length;
 for(let k in SRC){
   const im=new Image();
-  im.onload=()=>{IMG[k]=cutGreen(im);loaded++};
-  im.onerror=()=>{loaded++};
-  im.src=SRC[k];
+  im.onload=()=>{IMG[k]=cutGreen(im)};
+  im.src=encodeURI(SRC[k]);
 }
 function cutGreen(im){
   const c=document.createElement("canvas");c.width=im.width;c.height=im.height;
@@ -74,8 +78,8 @@ function cutGreen(im){
   const d=x.getImageData(0,0,c.width,c.height),p=d.data;
   for(let i=0;i<p.length;i+=4){
     const r=p[i],g=p[i+1],b=p[i+2];
-    if(g>95&&g>r*1.22&&g>b*1.28){p[i+3]=0}
-    else if(g>r&&g>b){p[i+1]=Math.min(g,Math.max(r,b)+12)}
+    if(g>95&&g>r*1.2&&g>b*1.25){p[i+3]=0}
+    else if(g>r&&g>b){p[i+1]=Math.min(g,Math.max(r,b)+10)}
   }
   x.putImageData(d,0,0);return c;
 }
@@ -106,12 +110,14 @@ function loop(){
   if(keys.ArrowRight||keys.KeyD)px+=7;
   px=Math.max(58,Math.min(W-58,px));
 
-  if(IMG.player)C.drawImage(IMG.player,px-68,H-152,136,136);
+  if(IMG.player){C.drawImage(IMG.player,px-70,H-154,140,140)}
+  else{C.font="60px sans-serif";C.textAlign="center";C.fillText("🐈‍⬛🍲",px,H-40)}
 
   for(let i=items.length-1;i>=0;i--){
     const o=items[i];o.y+=o.vy;
     C.save();C.translate(o.x,o.y);C.rotate(Math.sin(o.y/35)*o.rot);
-    if(IMG[o.t.k])C.drawImage(IMG[o.t.k],-o.t.s/2,-o.t.s/2,o.t.s,o.t.s);
+    if(IMG[o.t.k]){C.drawImage(IMG[o.t.k],-o.t.s/2,-o.t.s/2,o.t.s,o.t.s)}
+    else{C.font="42px sans-serif";C.textAlign="center";C.fillText(o.t.e,0,14)}
     C.restore();
 
     if(Math.abs(o.x-px)<48&&o.y>H-118&&o.y<H-52){
