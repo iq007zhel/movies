@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Новогодняя открытка от Plov Cat Pictures | Original Studio</title>
+<style>
+  body{background:#08090e;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:16px}
+  .box{max-width:480px;width:100%;background:#12151f;border:1px solid #f59e0b55;border-radius:20px;padding:22px;text-align:center;box-shadow:0 20px 50px #000000b3}
+  .tag{color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:22px;margin:0 0 10px}
+  p{color:#94a3b8;font-size:14px;margin:0 0 14px}
+  input,select{width:100%;box-sizing:border-box;background:#191e2c;color:#fff;border:1px solid #f59e0b55;padding:12px 14px;border-radius:12px;font-size:15px;margin-bottom:10px;outline:none}
+  .row{display:flex;gap:8px;margin-bottom:12px}
+  .btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090a0f;border:none;padding:13px 16px;border-radius:12px;font-size:15px;font-weight:800;cursor:pointer;width:100%}
+  .btn2{background:#1e2536;color:#fbbf24;border:1px solid #f59e0b55}
+  img{width:100%;max-width:360px;border-radius:14px;border:2px solid #f59e0b;margin:8px auto 12px;display:block;box-shadow:0 10px 25px #00000088}
+  .vk{display:inline-block;margin-top:12px;color:#fbbf24;font-size:13px;text-decoration:none;border-bottom:1px dashed #fbbf24}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="tag">🎬 Plov Cat Pictures • Original Studio</div>
+  <h1>Генератор новогодних открыток 🎄🐾</h1>
+  <p>Впиши имя, выбери пожелание или крути рулетку из <b>200+ уникальных комбинаций</b> от наших котов!</p>
+
+  <input id="nm" type="text" maxlength="24" placeholder="Кому открытка? (например: Арине, Севе, Другу)">
+  <select id="ws">
+    <option value="0">🎲 Случайное кошачье пожелание (200+ вариантов)</option>
+    <option value="1">В 2027 году всё будет так, как ты захохочешь!</option>
+    <option value="2">Пусть в 2027 году удача мурчит рядом каждый день!</option>
+    <option value="3">Желаем полную миску счастья, тепла и приключений!</option>
+    <option value="4">Пусть новый год взлетит красиво, как YP-80!</option>
+    <option value="5">Меньше суеты, больше плова, смеха и побед в 2027!</option>
+    <option value="6">Пусть все мечты сбываются с первого дубля!</option>
+    <option value="7">Желаем космического настроения и супер-подарков!</option>
+    <option value="8">Будь на стиле и в очках, как Капитан Блэк!</option>
+    <option value="9">Пусть каждый день 2027 года приносит повод улыбнуться!</option>
+    <option value="10">С Новым 2027 годом! Тепла, драйва и волшебства!</option>
+  </select>
+
+  <div class="row">
+    <button class="btn btn2" onclick="rnd()">🎲 Другой кадр</button>
+    <button class="btn" onclick="dl()">⬇️ Скачать открытку</button>
+  </div>
+
+  <img id="pr" alt="Предпросмотр открытки">
+  <a class="vk" href="https://vk.ru" target="_blank">👉 Паблик ВК и розыгрыш 3 авторских супниц 🍲</a>
+</div>
+
+<canvas id="cv" width="1080" height="1350" style="display:none"></canvas>
+
+<script>
+const F=[
+  "image (84).jpeg","image (85).jpeg","image (86).jpeg","image (87).jpeg","image (88).jpeg",
+  "image (89).jpeg","image (90).jpeg","image (91).jpeg","image (92).jpeg","image (93).jpeg",
+  "image (94).jpeg","image (95).jpeg","image (96).jpeg","image (97).jpeg","image (98).jpeg",
+  "image (99).jpeg","image (100).jpeg",
+  "image - 2026-12-05T141313.174.jpeg","image - 2026-12-05T141534.445.jpeg","image - 2026-12-05T141954.540.jpeg"
+],W=[
+  "В 2027 году всё будет так, как ты захохочешь!",
+  "Пусть в 2027 году удача мурчит рядом каждый день!",
+  "Желаем полную миску счастья, тепла и приключений!",
+  "Пусть новый год взлетит красиво, как YP-80!",
+  "Меньше суеты, больше плова, смеха и побед в 2027!",
+  "Пусть все мечты сбываются с первого дубля!",
+  "Желаем космического настроения и супер-подарков!",
+  "Будь на стиле и в очках, как Капитан Блэк!",
+  "Пусть каждый день 2027 года приносит повод улыбнуться!",
+  "С Новым 2027 годом! Тепла, драйва и волшебства!"
+],B=["#f59e0b","#ef4444","#38bdf8","#10b981","#eab308"];
+let fi=0,bi=0,wi=0,im=new Image();
+function rnd(){fi=Math.floor(Math.random()*F.length);bi=Math.floor(Math.random()*B.length);wi=Math.floor(Math.random()*W.length);ld()}
+function ld(){im=new Image();im.onload=dr;im.src=F[fi]}
+function dr(){
+  const x=cv.getContext("2d"),c=B[bi],n=nm.value.trim(),t=ws.value=="0"?W[wi]:W[ws.value-1];
+  x.fillStyle="#0b0e17";x.fillRect(0,0,1080,1350);
+  x.strokeStyle=c;x.lineWidth=12;x.strokeRect(24,24,1032,1302);
+  x.drawImage(im,60,60,960,960);
+  x.strokeStyle=c;x.lineWidth=4;x.strokeRect(60,60,960,960);
+  x.fillStyle=c;x.font="bold 24px sans-serif";x.textAlign="center";
+  x.fillText("PLOV CAT PICTURES  |  ORIGINAL STUDIO",540,1065);
+  x.fillStyle="#ffffff";x.font="bold 40px sans-serif";
+  x.fillText(n?`С Новым 2027 годом, ${n}! 🎄`:"С Новым 2027 годом! 🎄",540,1125);
+  x.fillStyle="#e2e8f0";x.font="28px sans-serif";
+  wr(x,t,540,1185,920,38);
+  x.fillStyle="#94a3b8";x.font="20px sans-serif";
+  x.fillText("vk.ru/club243971286  •  Киностудия с котами 🐾",540,1295);
+  pr.src=cv.toDataURL("image/jpeg",0.92);
+}
+function wr(x,t,cx,y,mw,lh){
+  const w=t.split(" ");let l="";
+  for(let i=0;i<w.length;i++){
+    const tl=l+w[i]+" ";
+    if(x.measureText(tl).width>mw&&i>0){x.fillText(l,cx,y);l=w[i]+" ";y+=lh}else l=tl;
+  }
+  x.fillText(l,cx,y);
+}
+function dl(){const a=document.createElement("a");a.download="PlovCat_Card_2027.jpg";a.href=cv.toDataURL("image/jpeg",0.95);a.click()}
+nm.oninput=dr;ws.onchange=dr;
+window.onload=rnd;
+</script>
+</body>
+</html>
