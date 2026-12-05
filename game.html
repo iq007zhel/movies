@@ -7,15 +7,16 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
   body{background:#08090e;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:10px;overflow:hidden}
-  .wrap{position:relative;width:100%;max-width:440px;border:2px solid #f59e0b66;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px #000000cc;background:#111625}
+  .wrap{position:relative;width:100%;max-width:440px;border:2px solid #f59e0b88;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px #000000cc;background:#111625}
   canvas{display:block;width:100%;height:auto;touch-action:none}
-  .ov{position:absolute;inset:0;background:#08090ee6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}
-  .tag{color:#fbbf24;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
-  h1{font-size:24px;margin-bottom:10px;line-height:1.2}
-  p{color:#cbd5e1;font-size:14px;line-height:1.45;margin-bottom:14px}
-  .leg{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;background:#161c2e;padding:10px;border-radius:12px;font-size:12px;text-align:left;margin-bottom:14px;border:1px solid #ffffff14}
-  .btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090a0f;border:none;padding:14px 24px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
-  .vk{margin-top:12px;color:#fbbf24;font-size:13px;text-decoration:none;border-bottom:1px dashed #fbbf24}
+  .ov{position:absolute;inset:0;background:#08090ef2;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+  .badge{display:inline-block;background:#f59e0b1f;border:1px solid #f59e0b66;color:#fbbf24;padding:5px 12px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:23px;margin-bottom:8px;line-height:1.2}
+  p{color:#cbd5e1;font-size:14px;line-height:1.4;margin-bottom:12px}
+  .leg{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;background:#161c2e;padding:10px;border-radius:12px;font-size:12px;text-align:left;margin-bottom:12px;border:1px solid #f59e0b33}
+  .win-img{width:100%;max-width:240px;border-radius:14px;border:2px solid #fbbf24;margin:8px auto 12px;display:block;box-shadow:0 10px 25px #f59e0b44}
+  .btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090a0f;border:none;padding:13px 22px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
+  .vk{margin-top:10px;color:#fbbf24;font-size:13px;text-decoration:none;border-bottom:1px dashed #fbbf24}
   .hid{display:none}
 </style>
 </head>
@@ -24,48 +25,57 @@
   <canvas id="cv" width="440" height="660"></canvas>
 
   <div id="st" class="ov">
-    <div class="tag">🎬 Plov Cat Pictures • Original Studio</div>
+    <div class="badge">🎬 Plov Cat Pictures • Original Studio</div>
     <h1>Спаси казан плова! 🍛🐾</h1>
-    <p>Помоги Капитану Блэку собрать ингредиенты для ужина съёмочной группы и увернуться от ловушек!</p>
+    <p>Набери <b>1000 очков</b>, чтобы приготовить ужин для съёмочной группы и спасти студию!</p>
     <div class="leg">
-      <div>🍚 Рис: <b>+10</b></div>
-      <div>🍖 Мясо и овощи: <b>+15</b></div>
-      <div>🌿 Специи: <b>+20</b></div>
-      <div>🪂 Рыжик: <b>+50</b></div>
-      <div style="grid-column:span 2;color:#fbbf24">🎥 Золотая камера: <b>+100 и +1 ❤️</b></div>
+      <div>🍚 Рис: <b>+15</b></div>
+      <div>🍖 Мясо и овощи: <b>+20</b></div>
+      <div>🌿 Специи: <b>+25</b></div>
+      <div>🪂 Редкий Рыжик: <b>+60</b></div>
+      <div style="grid-column:span 2;color:#fbbf24">🎥 Золотая камера: <b>+120 и +1 ❤️</b></div>
       <div style="grid-column:span 2;color:#fca5a5">🥾 Ботинок, 🌶️ Перец, 🪣 Ведро: <b>-1 ❤️</b></div>
     </div>
     <button class="btn" onclick="start()">Играть 🚀</button>
-    <a class="vk" href="https://vk.ru" target="_blank">👉 Паблик ВК и розыгрыш 3 супниц 🍲</a>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Паблик ВК Plov Cat Pictures и розыгрыш 3 супниц 🍲</a>
+  </div>
+
+  <div id="wn" class="ov hid">
+    <div class="badge">🎬 Plov Cat Pictures • Original Studio</div>
+    <h1>Плов готов! Капитан Блэк спас студию! 🍛🎉</h1>
+    <img src="image (87).jpeg" class="win-img" alt="Плов готов!">
+    <p>Съёмочная группа сыта и готова снимать новый блокбастер! Поделись победой в комментариях ВК 👇</p>
+    <button class="btn" onclick="start()">Сыграть ещё раз 🔄</button>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Вернуться в паблик Plov Cat Pictures 🐾</a>
   </div>
 
   <div id="go" class="ov hid">
-    <div class="tag">🎬 Съёмка окончена!</div>
-    <h1>Казан переполнен! 💥</h1>
+    <div class="badge">🎬 Plov Cat Pictures • Original Studio</div>
+    <h1>В казан попали ловушки 💥</h1>
     <p id="sc" style="font-size:17px;color:#fff"></p>
     <p id="hi" style="color:#fbbf24;font-weight:700"></p>
-    <button class="btn" onclick="start()">Сыграть ещё раз 🔄</button>
-    <a class="vk" href="https://vk.ru" target="_blank">👉 Поделиться рекордом в паблике ВК 🐾</a>
+    <button class="btn" onclick="start()">Попробовать снова 🔄</button>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Паблик ВК Plov Cat Pictures 🐾</a>
   </div>
 </div>
 
 <script>
-const C=cv.getContext("2d"),W=440,H=660;
+const C=cv.getContext("2d"),W=440,H=660,GOAL=1000;
 const SRC={
   player:"image - 2026-12-05T171301.048.jpeg",
   cat:"image (85).jpeg",
   meat:"image (86).jpeg",
   cam:"image (84).jpeg",
   spice:"image - 2026-12-05T171456.965.jpeg",
-  pepper:"image - 2026-12-05T171640.165.jpeg",
+  rice:"image - 2026-12-05T171640.165.jpeg",
   boot:"image - 2026-12-05T171708.049.jpeg",
-  bucket:"image - 2026-12-05T171904.015.jpeg",
-  rice:"image - 2026-12-05T171911.298.jpeg"
+  pepper:"image - 2026-12-05T171904.015.jpeg",
+  bucket:"image - 2026-12-05T171911.298.jpeg"
 };
 const IMG={},TYPES=[
-  {k:"rice",e:"🍚",p:10,l:0,w:24,s:66},{k:"meat",e:"🍖",p:15,l:0,w:22,s:72},{k:"spice",e:"🌿",p:20,l:0,w:18,s:68},
-  {k:"cat",e:"🪂",p:50,l:0,w:8,s:88},{k:"cam",e:"🎥",p:100,l:1,w:4,s:80},
-  {k:"boot",e:"🥾",p:0,l:-1,w:9,s:72},{k:"pepper",e:"🌶️",p:0,l:-1,w:8,s:68},{k:"bucket",e:"🪣",p:0,l:-1,w:7,s:70}
+  {k:"rice",e:"🍚",p:15,l:0,w:28,s:66},{k:"meat",e:"🍖",p:20,l:0,w:25,s:72},{k:"spice",e:"🌿",p:25,l:0,w:20,s:68},
+  {k:"cat",e:"🪂",p:60,l:0,w:3,s:88},{k:"cam",e:"🎥",p:120,l:1,w:4,s:80},
+  {k:"boot",e:"🥾",p:0,l:-1,w:9,s:72},{k:"pepper",e:"🌶️",p:0,l:-1,w:4,s:68},{k:"bucket",e:"🪣",p:0,l:-1,w:8,s:70}
 ];
 for(let k in SRC){
   const im=new Image();
@@ -85,14 +95,14 @@ function cutGreen(im){
 }
 let run=false,px=W/2,score=0,lives=3,items=[],pops=[],tick=0,best=+localStorage.getItem("plov_best")||0;
 function start(){
-  st.classList.add("hid");go.classList.add("hid");
+  st.classList.add("hid");go.classList.add("hid");wn.classList.add("hid");
   px=W/2;score=0;lives=3;items=[];pops=[];tick=0;run=true;
   requestAnimationFrame(loop);
 }
 function spawn(){
   let sum=TYPES.reduce((a,b)=>a+b.w,0),r=Math.random()*sum,t=TYPES[0];
   for(let it of TYPES){if((r-=it.w)<=0){t=it;break}}
-  items.push({t,x:42+Math.random()*(W-84),y:-50,vy:2.6+Math.min(4.2,score/220)+Math.random()*1.3,rot:(Math.random()-.5)*.2});
+  items.push({t,x:42+Math.random()*(W-84),y:-50,vy:2.7+Math.min(4.0,score/250)+Math.random()*1.2,rot:(Math.random()-.5)*.2});
 }
 function loop(){
   if(!run)return;
@@ -100,18 +110,32 @@ function loop(){
   const g=C.createLinearGradient(0,0,0,H);
   g.addColorStop(0,"#0b1020");g.addColorStop(1,"#1a2238");
   C.fillStyle=g;C.fillRect(0,0,W,H);
+
   C.fillStyle="#f59e0b14";
   C.beginPath();C.moveTo(70,0);C.lineTo(180,H);C.lineTo(0,H);C.fill();
   C.beginPath();C.moveTo(W-70,0);C.lineTo(W,H);C.lineTo(W-180,H);C.fill();
-  C.fillStyle="#1e293b";C.fillRect(0,H-24,W,24);
 
-  if(tick%Math.max(20,44-Math.floor(score/35))===0)spawn();
+  C.save();
+  C.textAlign="center";
+  C.fillStyle="#f59e0b1c";
+  C.font="900 32px sans-serif";
+  C.fillText("PLOV CAT PICTURES",W/2,H/2-12);
+  C.font="700 14px sans-serif";
+  C.fillText("★ ORIGINAL STUDIO ★",W/2,H/2+12);
+  C.restore();
+
+  C.fillStyle="#182032";C.fillRect(0,H-28,W,28);
+  C.strokeStyle="#f59e0b55";C.lineWidth=1.5;C.beginPath();C.moveTo(0,H-28);C.lineTo(W,H-28);C.stroke();
+  C.fillStyle="#fbbf24aa";C.font="bold 11px sans-serif";C.textAlign="center";
+  C.fillText("🎬 PLOV CAT PICTURES • ORIGINAL STUDIO 🐾",W/2,H-10);
+
+  if(tick%Math.max(19,42-Math.floor(score/40))===0)spawn();
   if(keys.ArrowLeft||keys.KeyA)px-=7;
   if(keys.ArrowRight||keys.KeyD)px+=7;
   px=Math.max(64,Math.min(W-64,px));
 
-  if(IMG.player){C.drawImage(IMG.player,px-76,H-168,152,152)}
-  else{C.font="60px sans-serif";C.textAlign="center";C.fillText("🐈‍⬛🍲",px,H-40)}
+  if(IMG.player){C.drawImage(IMG.player,px-76,H-172,152,152)}
+  else{C.font="60px sans-serif";C.textAlign="center";C.fillText("🐈‍⬛🍲",px,H-44)}
 
   for(let i=items.length-1;i>=0;i--){
     const o=items[i];o.y+=o.vy;
@@ -120,7 +144,7 @@ function loop(){
     else{C.font="42px sans-serif";C.textAlign="center";C.fillText(o.t.e,0,14)}
     C.restore();
 
-    if(Math.abs(o.x-px)<50&&o.y>H-124&&o.y<H-54){
+    if(Math.abs(o.x-px)<50&&o.y>H-128&&o.y<H-58){
       if(o.t.l<0){
         lives--;pops.push({x:o.x,y:o.y,tx:"-1 ❤️",c:"#f87171",a:1});
       }else{
@@ -130,6 +154,7 @@ function loop(){
       }
       items.splice(i,1);
       if(lives<=0){end();return}
+      if(score>=GOAL){win();return}
     }else if(o.y>H+50){items.splice(i,1)}
   }
   for(let i=pops.length-1;i>=0;i--){
@@ -138,15 +163,22 @@ function loop(){
     C.fillText(p.tx,p.x,p.y);C.globalAlpha=1;
     if(p.a<=0)pops.splice(i,1);
   }
-  C.fillStyle="#ffffff";C.font="bold 20px sans-serif";C.textAlign="left";
-  C.fillText(`Очки: ${score}`,16,34);
-  C.textAlign="right";C.fillText("❤️".repeat(Math.max(0,lives)),W-16,34);
+  C.fillStyle="#ffffff1a";C.fillRect(16,44,W-32,8);
+  C.fillStyle="#f59e0b";C.fillRect(16,44,(W-32)*Math.min(1,score/GOAL),8);
+  C.fillStyle="#ffffff";C.font="bold 19px sans-serif";C.textAlign="left";
+  C.fillText(`Плов: ${score} / ${GOAL}`,16,32);
+  C.textAlign="right";C.fillText("❤️".repeat(Math.max(0,lives)),W-16,32);
   requestAnimationFrame(loop);
+}
+function win(){
+  run=false;
+  if(score>best){best=score;localStorage.setItem("plov_best",best)}
+  wn.classList.remove("hid");
 }
 function end(){
   run=false;
   if(score>best){best=score;localStorage.setItem("plov_best",best)}
-  sc.innerHTML=`Твой результат: <b>${score} очков</b>`;
+  sc.innerHTML=`Ты собрал: <b>${score} из ${GOAL} очков</b>`;
   hi.innerText=`Личный рекорд: ${best} очков 🏆`;
   go.classList.remove("hid");
 }
