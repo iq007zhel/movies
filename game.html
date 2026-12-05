@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no">
+<title>Казан Плова: Спасение ужина | Plov Cat Pictures</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+  body{background:#08090e;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:10px;overflow:hidden}
+  .wrap{position:relative;width:100%;max-width:440px;border:2px solid #f59e0b66;border-radius:18px;overflow:hidden;box-shadow:0 20px 50px #000000cc;background:#111625}
+  canvas{display:block;width:100%;height:auto;touch-action:none}
+  .ov{position:absolute;inset:0;background:#08090ee6;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px;text-align:center}
+  .tag{color:#fbbf24;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}
+  h1{font-size:24px;margin-bottom:10px;line-height:1.2}
+  p{color:#cbd5e1;font-size:14px;line-height:1.45;margin-bottom:14px}
+  .leg{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;background:#161c2e;padding:10px;border-radius:12px;font-size:12px;text-align:left;margin-bottom:14px;border:1px solid #ffffff14}
+  .btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090a0f;border:none;padding:14px 24px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;width:100%}
+  .vk{margin-top:12px;color:#fbbf24;font-size:13px;text-decoration:none;border-bottom:1px dashed #fbbf24}
+  .hid{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="cv" width="440" height="660"></canvas>
+
+  <div id="st" class="ov">
+    <div class="tag">🎬 Plov Cat Pictures • Original Studio</div>
+    <h1>Спаси казан плова! 🍛🐾</h1>
+    <p>Помоги Капитану Блэку собрать ингредиенты для ужина съёмочной группы и увернуться от ловушек!</p>
+    <div class="leg">
+      <div>🍚 Рис: <b>+10</b></div>
+      <div>🍖 Мясо и овощи: <b>+15</b></div>
+      <div>🌿 Специи: <b>+20</b></div>
+      <div>🪂 Рыжик: <b>+50</b></div>
+      <div style="grid-column:span 2;color:#fbbf24">🎥 Золотая камера: <b>+100 и +1 ❤️</b></div>
+      <div style="grid-column:span 2;color:#fca5a5">🥾 Ботинок, 🌶️ Перец, 🪣 Ведро: <b>-1 ❤️</b></div>
+    </div>
+    <button class="btn" onclick="start()">Играть 🚀</button>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Паблик ВК и розыгрыш 3 супниц 🍲</a>
+  </div>
+
+  <div id="go" class="ov hid">
+    <div class="tag">🎬 Съёмка окончена!</div>
+    <h1>Казан переполнен! 💥</h1>
+    <p id="sc" style="font-size:17px;color:#fff"></p>
+    <p id="hi" style="color:#fbbf24;font-weight:700"></p>
+    <button class="btn" onclick="start()">Сыграть ещё раз 🔄</button>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Поделиться рекордом в паблике ВК 🐾</a>
+  </div>
+</div>
+
+<script>
+const C=cv.getContext("2d"),W=440,H=660;
+const SRC={
+  player:"g_player.jpeg",cat:"g_cat.jpeg",cam:"g_cam.jpeg",
+  meat:"g_meat.jpeg",rice:"g_rice.jpeg",spice:"g_spice.jpeg",
+  boot:"g_boot.jpeg",pepper:"g_pepper.jpeg",bucket:"g_bucket.jpeg"
+};
+const IMG={},TYPES=[
+  {k:"rice",p:10,l:0,w:24,s:62},{k:"meat",p:15,l:0,w:22,s:68},{k:"spice",p:20,l:0,w:18,s:64},
+  {k:"cat",p:50,l:0,w:8,s:84},{k:"cam",p:100,l:1,w:4,s:76},
+  {k:"boot",p:0,l:-1,w:9,s:68},{k:"pepper",p:0,l:-1,w:8,s:64},{k:"bucket",p:0,l:-1,w:7,s:66}
+];
+let loaded=0,total=Object.keys(SRC).length;
+for(let k in SRC){
+  const im=new Image();
+  im.onload=()=>{IMG[k]=cutGreen(im);loaded++};
+  im.onerror=()=>{loaded++};
+  im.src=SRC[k];
+}
+function cutGreen(im){
+  const c=document.createElement("canvas");c.width=im.width;c.height=im.height;
+  const x=c.getContext("2d");x.drawImage(im,0,0);
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){
+    const r=p[i],g=p[i+1],b=p[i+2];
+    if(g>95&&g>r*1.22&&g>b*1.28){p[i+3]=0}
+    else if(g>r&&g>b){p[i+1]=Math.min(g,Math.max(r,b)+12)}
+  }
+  x.putImageData(d,0,0);return c;
+}
+let run=false,px=W/2,score=0,lives=3,items=[],pops=[],tick=0,best=+localStorage.getItem("plov_best")||0;
+function start(){
+  st.classList.add("hid");go.classList.add("hid");
+  px=W/2;score=0;lives=3;items=[];pops=[];tick=0;run=true;
+  requestAnimationFrame(loop);
+}
+function spawn(){
+  let sum=TYPES.reduce((a,b)=>a+b.w,0),r=Math.random()*sum,t=TYPES[0];
+  for(let it of TYPES){if((r-=it.w)<=0){t=it;break}}
+  items.push({t,x:42+Math.random()*(W-84),y:-50,vy:2.6+Math.min(4.2,score/220)+Math.random()*1.3,rot:(Math.random()-.5)*.2});
+}
+function loop(){
+  if(!run)return;
+  tick++;
+  const g=C.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#0b1020");g.addColorStop(1,"#1a2238");
+  C.fillStyle=g;C.fillRect(0,0,W,H);
+  C.fillStyle="#f59e0b14";
+  C.beginPath();C.moveTo(70,0);C.lineTo(180,H);C.lineTo(0,H);C.fill();
+  C.beginPath();C.moveTo(W-70,0);C.lineTo(W,H);C.lineTo(W-180,H);C.fill();
+  C.fillStyle="#1e293b";C.fillRect(0,H-24,W,24);
+
+  if(tick%Math.max(20,44-Math.floor(score/35))===0)spawn();
+  if(keys.ArrowLeft||keys.KeyA)px-=7;
+  if(keys.ArrowRight||keys.KeyD)px+=7;
+  px=Math.max(58,Math.min(W-58,px));
+
+  if(IMG.player)C.drawImage(IMG.player,px-68,H-152,136,136);
+
+  for(let i=items.length-1;i>=0;i--){
+    const o=items[i];o.y+=o.vy;
+    C.save();C.translate(o.x,o.y);C.rotate(Math.sin(o.y/35)*o.rot);
+    if(IMG[o.t.k])C.drawImage(IMG[o.t.k],-o.t.s/2,-o.t.s/2,o.t.s,o.t.s);
+    C.restore();
+
+    if(Math.abs(o.x-px)<48&&o.y>H-118&&o.y<H-52){
+      if(o.t.l<0){
+        lives--;pops.push({x:o.x,y:o.y,tx:"-1 ❤️",c:"#f87171",a:1});
+      }else{
+        score+=o.t.p;
+        if(o.t.l>0&&lives<5)lives++;
+        pops.push({x:o.x,y:o.y,tx:o.t.l>0?`+${o.t.p} +1❤️`:`+${o.t.p}`,c:"#fbbf24",a:1});
+      }
+      items.splice(i,1);
+      if(lives<=0){end();return}
+    }else if(o.y>H+50){items.splice(i,1)}
+  }
+  for(let i=pops.length-1;i>=0;i--){
+    const p=pops[i];p.y-=1.5;p.a-=.025;
+    C.globalAlpha=Math.max(0,p.a);C.fillStyle=p.c;C.font="bold 22px sans-serif";C.textAlign="center";
+    C.fillText(p.tx,p.x,p.y);C.globalAlpha=1;
+    if(p.a<=0)pops.splice(i,1);
+  }
+  C.fillStyle="#ffffff";C.font="bold 20px sans-serif";C.textAlign="left";
+  C.fillText(`Очки: ${score}`,16,34);
+  C.textAlign="right";C.fillText("❤️".repeat(Math.max(0,lives)),W-16,34);
+  requestAnimationFrame(loop);
+}
+function end(){
+  run=false;
+  if(score>best){best=score;localStorage.setItem("plov_best",best)}
+  sc.innerHTML=`Твой результат: <b>${score} очков</b>`;
+  hi.innerText=`Личный рекорд: ${best} очков 🏆`;
+  go.classList.remove("hid");
+}
+const keys={};
+window.onkeydown=e=>keys[e.code]=true;
+window.onkeyup=e=>keys[e.code]=false;
+function mv(cx){const r=cv.getBoundingClientRect();px=(cx-r.left)*(W/r.width)}
+cv.onmousemove=e=>{if(run)mv(e.clientX)};
+cv.ontouchmove=e=>{if(run){e.preventDefault();mv(e.touches[0].clientX)}};
+cv.ontouchstart=e=>{if(run)mv(e.touches[0].clientX)};
+</script>
+</body>
+</html>
