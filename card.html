@@ -22,9 +22,21 @@
 <div class="box">
   <div class="tag">🎬 Plov Cat Pictures • Original Studio</div>
   <h1>Генератор новогодних открыток 🎄🐾</h1>
-  <p>Впиши имя, выбери пожелание или крути рулетку из <b>200+ уникальных комбинаций</b> от наших котов!</p>
+  <p>Выбери получателя или впиши имя — и собери одну из <b>200+ открыток</b> от наших котов!</p>
 
-  <input id="nm" type="text" maxlength="24" placeholder="Кому открытка? (например: Арине, Севе, Другу)">
+  <select id="to" onchange="tg()">
+    <option value="">✨ Кому открытка? (выбери или впиши ниже)</option>
+    <option value="Любимой маме в Новый 2027 год! ❤️">❤️ Любимой маме</option>
+    <option value="Дорогому папе в Новый 2027 год! 🔥">🔥 Дорогому папе</option>
+    <option value="Любимой бабушке в Новый 2027 год! 🌸">🌸 Любимой бабушке</option>
+    <option value="Дорогому дедушке в Новый 2027 год! ⭐">⭐ Дорогому дедушке</option>
+    <option value="Лучшему другу в Новый 2027 год! 😎">😎 Лучшему другу</option>
+    <option value="Лучшей подруге в Новый 2027 год! ✨">✨ Лучшей подруге</option>
+    <option value="custom">✍️ Вписать своё имя / обращение...</option>
+  </select>
+
+  <input id="nm" type="text" maxlength="26" placeholder="Напиши имя (например: Арина, Сева, Мамочка)" style="display:none">
+
   <select id="ws">
     <option value="0">🎲 Случайное кошачье пожелание (200+ вариантов)</option>
     <option value="1">В 2027 году всё будет так, как ты захохочешь!</option>
@@ -70,18 +82,22 @@ const F=[
   "С Новым 2027 годом! Тепла, драйва и волшебства!"
 ],B=["#f59e0b","#ef4444","#38bdf8","#10b981","#eab308"];
 let fi=0,bi=0,wi=0,im=new Image();
+function tg(){nm.style.display=to.value=="custom"?"block":"none";dr()}
 function rnd(){fi=Math.floor(Math.random()*F.length);bi=Math.floor(Math.random()*B.length);wi=Math.floor(Math.random()*W.length);ld()}
 function ld(){im=new Image();im.onload=dr;im.src=F[fi]}
 function dr(){
   const x=cv.getContext("2d"),c=B[bi],n=nm.value.trim(),t=ws.value=="0"?W[wi]:W[ws.value-1];
+  let h="С Новым 2027 годом! 🎄";
+  if(to.value=="custom"&&n)h=`${n}, с Новым 2027 годом! 🎄`;
+  else if(to.value&&to.value!="custom")h=to.value;
   x.fillStyle="#0b0e17";x.fillRect(0,0,1080,1350);
   x.strokeStyle=c;x.lineWidth=12;x.strokeRect(24,24,1032,1302);
   x.drawImage(im,60,60,960,960);
   x.strokeStyle=c;x.lineWidth=4;x.strokeRect(60,60,960,960);
   x.fillStyle=c;x.font="bold 24px sans-serif";x.textAlign="center";
   x.fillText("PLOV CAT PICTURES  |  ORIGINAL STUDIO",540,1065);
-  x.fillStyle="#ffffff";x.font="bold 40px sans-serif";
-  x.fillText(n?`С Новым 2027 годом, ${n}! 🎄`:"С Новым 2027 годом! 🎄",540,1125);
+  x.fillStyle="#ffffff";x.font="bold 38px sans-serif";
+  x.fillText(h,540,1125);
   x.fillStyle="#e2e8f0";x.font="28px sans-serif";
   wr(x,t,540,1185,920,38);
   x.fillStyle="#94a3b8";x.font="20px sans-serif";
