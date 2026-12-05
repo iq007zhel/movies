@@ -52,13 +52,13 @@
 <script>
 const C=cv.getContext("2d"),W=440,H=660;
 const SRC={
-  player:"image (84).jpeg",
+  player:"image - 2026-12-05T171301.048.jpeg",
   cat:"image (85).jpeg",
   meat:"image (86).jpeg",
-  boot:"image - 2026-12-05T171301.048.jpeg",
+  cam:"image (84).jpeg",
   spice:"image - 2026-12-05T171456.965.jpeg",
   pepper:"image - 2026-12-05T171640.165.jpeg",
-  cam:"image - 2026-12-05T171708.049.jpeg",
+  boot:"image - 2026-12-05T171708.049.jpeg",
   bucket:"image - 2026-12-05T171904.015.jpeg",
   rice:"image - 2026-12-05T171911.298.jpeg"
 };
@@ -108,9 +108,9 @@ function loop(){
   if(tick%Math.max(20,44-Math.floor(score/35))===0)spawn();
   if(keys.ArrowLeft||keys.KeyA)px-=7;
   if(keys.ArrowRight||keys.KeyD)px+=7;
-  px=Math.max(58,Math.min(W-58,px));
+  px=Math.max(64,Math.min(W-64,px));
 
-  if(IMG.player){C.drawImage(IMG.player,px-70,H-154,140,140)}
+  if(IMG.player){C.drawImage(IMG.player,px-76,H-168,152,152)}
   else{C.font="60px sans-serif";C.textAlign="center";C.fillText("🐈‍⬛🍲",px,H-40)}
 
   for(let i=items.length-1;i>=0;i--){
@@ -120,7 +120,7 @@ function loop(){
     else{C.font="42px sans-serif";C.textAlign="center";C.fillText(o.t.e,0,14)}
     C.restore();
 
-    if(Math.abs(o.x-px)<48&&o.y>H-118&&o.y<H-52){
+    if(Math.abs(o.x-px)<50&&o.y>H-124&&o.y<H-54){
       if(o.t.l<0){
         lives--;pops.push({x:o.x,y:o.y,tx:"-1 ❤️",c:"#f87171",a:1});
       }else{
