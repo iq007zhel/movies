@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Новогодний кастинг: Plov Cat Pictures | Original Studio</title>
+<style>
+  body{background:#08090e;color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,sans-serif;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:16px}
+  .box{max-width:480px;width:100%;background:#12151f;border:1px solid #f59e0b55;border-radius:20px;padding:24px;text-align:center;box-shadow:0 20px 50px #000000b3}
+  .tag{color:#fbbf24;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+  h1{font-size:23px;margin:0 0 12px;line-height:1.25}
+  p{color:#94a3b8;font-size:15px;line-height:1.45;margin:0 0 16px}
+  .btn{background:linear-gradient(135deg,#f59e0b,#d97706);color:#090a0f;border:none;padding:15px 24px;border-radius:14px;font-size:16px;font-weight:800;cursor:pointer;margin-top:8px;width:100%}
+  .btn:hover{filter:brightness(1.08)}
+  .opt{display:block;width:100%;background:#191e2c;color:#fff;border:1px solid #ffffff1a;padding:14px 16px;border-radius:12px;font-size:15px;text-align:left;cursor:pointer;margin-top:10px;transition:.15s}
+  .opt:hover{border-color:#f59e0b;background:#202738}
+  .wp{width:100%;max-width:300px;border-radius:16px;border:2px solid #f59e0b;margin:12px auto;display:block;box-shadow:0 12px 30px #00000088}
+  .lock{background:#ef444422;border:1px solid #ef444466;color:#fca5a5;padding:12px;border-radius:12px;font-size:14px;margin-top:12px}
+  .vk{display:inline-block;margin-top:16px;color:#fbbf24;font-size:14px;text-decoration:none;border-bottom:1px dashed #fbbf24}
+  .hid{display:none}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="tag">🎬 Plov Cat Pictures • Original Studio</div>
+
+  <div id="s0">
+    <h1>Новогодний кастинг киностудии! 🎄🐾</h1>
+    <p>Ответь на 10 вопросов от Капитана Блэка и его команды. В финале тебя ждёт <b>случайный коллекционный приз</b> — эксклюзивные новогодние обои на телефон с предсказанием на 2027 год!<br><br>⚠️ <i>Пройти тест и скачать награду можно только 1 раз!</i></p>
+    <button class="btn" onclick="go()">Начать кастинг 🚀</button>
+  </div>
+
+  <div id="s1" class="hid">
+    <div id="qc" class="tag"></div>
+    <h1 id="qt" style="font-size:19px"></h1>
+    <div id="op"></div>
+  </div>
+
+  <div id="s2" class="hid">
+    <h1 id="rh">Твой новогодний приз готов 🎉</h1>
+    <p id="rd"></p>
+    <img id="wi" class="wp" alt="Новогодние обои Plov Cat Pictures">
+    <div id="dz">
+      <button class="btn" onclick="dl()">⬇️ Скачать обои на телефон</button>
+      <p style="font-size:12px;margin-top:8px">После скачивания повторное прохождение заблокируется навсегда!</p>
+    </div>
+    <div id="lz" class="lock hid">🔒 <b>Награда уже получена!</b> Ты скачал свои уникальные обои, повторная попытка заблокирована охраной студии.</div>
+    <a class="vk" href="https://vk.ru" target="_blank">👉 Вернуться в паблик ВК и участвовать в розыгрыше 3 супниц 🍲</a>
+  </div>
+</div>
+
+<script>
+const K="plov_ny_quiz_2027",Q=[
+  {q:"1. С чего начинается утро Капитана Блэка на съёмочной площадке?",o:["С проверки чёрных очков и команды «Мотор!»","Со сна в коробке из-под камеры","С охоты на лазерную точку"]},
+  {q:"2. Почему однажды пришлось остановить съёмки на 40 минут?",o:["На площадку принесли огромный казан горячего плова","Рыжик случайно съел сценарий","Оператор уснул прямо на штативе"]},
+  {q:"3. На каком самолёте Капитан Блэк покоряет небо?",o:["Реактивный истребитель YP-80 Shooting Star","Бумажный самолётик из райдера","Дирижабль с сосисками"]},
+  {q:"4. Что кричал серый кот во время погони на яхтах?",o:["«Поворачивай налево, там мель!»","«Где ближайший рыбный ресторан?!»","«Я забыл выключить утюг!»"]},
+  {q:"5. Какой секрет спрятан внутри наших супниц ручной работы?",o:["Объёмный котик на дне чаши","Кнопка вызова истребителя","Бесконечная сметана"]},
+  {q:"6. За что в студии отвечает Дымок?",o:["За шпионские миссии и спецэффекты","За громкое мяуканье в 5 утра","За разбрасывание наполнителя"]},
+  {q:"7. Что делает Рыжик перед сложным трюком?",o:["Сразу прыгает в кадр без страховки","Требует двойную порцию вкусняшек","Делает вид, что просто милый котик"]},
+  {q:"8. В чём суперсила Снежка на съёмках?",o:["Идеальная фотогеничность с любого ракурса","Маскировка в сугробе","Сон по 20 часов в сутки"]},
+  {q:"9. Сколько длится наш первый фильм в онлайн-кинотеатре?",o:["Почти 9 минут драйва (8:45)","15 секунд между титрами","3 часа без антракта"]},
+  {q:"10. Готов открыть своё новогоднее предсказание на 2027 год?",o:["Да, крутите рулетку!","Мяу! Конечно готов!","Поехали, хочу посмотреть, что выпадет!"]}
+],R=[
+  {id:1,t:"Капитан Блэк: Год смелых желаний",f:"image (78).jpeg"},
+  {id:2,t:"Рыжик: Охотник за удачей",f:"image (79).jpeg"},
+  {id:3,t:"Дымок: Босс уверенности",f:"image (81).jpeg"},
+  {id:4,t:"Снежок: Магнит для улыбок",f:"image (82).jpeg"},
+  {id:5,t:"Тигр: Мудрость плова",f:"image (83).jpeg"}
+];
+let c=0,sr=null;
+window.onload=()=>{const s=localStorage.getItem(K);if(s){sr=R.find(x=>x.id==s)||R[0];wi.src=sr.f;lk()}};
+function go(){if(!localStorage.getItem(K)){s0.className="hid";s1.className="";sq()}}
+function sq(){qc.innerText=`Вопрос ${c+1} из 10`;qt.innerText=Q[c].q;op.innerHTML="";Q[c].o.forEach(t=>{const b=document.createElement("button");b.className="opt";b.innerText=t;b.onclick=()=>{c++;c<10?sq():fn()};op.appendChild(b)})}
+function fn(){s1.className="hid";s2.className="";sr=R[Math.floor(Math.random()*R.length)];wi.src=sr.f;rd.innerHTML=`Тебе выпала карточка: <b>«${sr.t}»</b>`}
+function dl(){const a=document.createElement("a");a.download=`PlovCat_2027_${sr.id}.jpeg`;a.href=sr.f;a.click();localStorage.setItem(K,sr.id);lk()}
+function lk(){s0.className="hid";s1.className="hid";s2.className="";rh.innerText="Твоя коллекционная награда 🏆";rd.innerHTML=`Выпавший выпуск: <b>«${sr.t}»</b>`;dz.className="hid";lz.className="lock"}
+</script>
+</body>
+</html>
