@@ -8,7 +8,6 @@
   body { overflow: hidden; background: #0b1320; font-family: 'Segoe UI', Roboto, sans-serif; color: #e2e8f0; }
   #canvas-container { position: fixed; inset: 0; }
 
-  /* Верхняя панель загрузки моделей и настроек */
   #top-bar {
     position: fixed; top: 12px; left: 12px; right: 12px;
     display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
@@ -35,12 +34,10 @@
   button.success:hover { background: #10b981; }
   button.warn { background: #d97706; border-color: #fbbf24; }
   button.warn:hover { background: #f59e0b; }
-  button.danger { background: #dc2626; border-color: #f87171; }
   input[type="file"] { display: none; }
 
   .loaded-badge { color: #34d399; font-size: 11px; margin-left: 2px; }
 
-  /* Левая панель рейсов */
   #flights-panel {
     position: fixed; top: 68px; left: 12px; width: 320px; max-height: calc(100vh - 90px);
     overflow-y: auto; z-index: 10; display: flex; flex-direction: column; gap: 8px;
@@ -61,7 +58,6 @@
   .progress-fill { height: 100%; background: #38bdf8; width: 0%; transition: width 0.2s; }
   .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
-  /* Радар в правом нижнем углу */
   #radar-box {
     position: fixed; bottom: 12px; right: 12px; z-index: 10;
     display: flex; flex-direction: column; align-items: center; gap: 6px;
@@ -73,14 +69,12 @@
     box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
   }
 
-  /* Нижний левый статус / подсказка */
   #stats-bar {
     position: fixed; bottom: 12px; left: 344px; z-index: 10;
     display: flex; gap: 14px; font-size: 13px; font-weight: 600;
   }
   .stat-val { color: #38bdf8; }
 
-  /* Лог диспетчера */
   #radio-log {
     position: fixed; top: 68px; right: 12px; width: 290px; z-index: 10;
     font-size: 12px; max-height: 180px; overflow-y: auto;
@@ -93,7 +87,6 @@
 
 <div id="canvas-container"></div>
 
-<!-- Верхняя панель -->
 <div id="top-bar">
   <div class="panel btn-group">
     <span style="font-size:12px;font-weight:700;color:#38bdf8;margin-right:4px;">МОДЕЛИ (.GLB):</span>
@@ -118,29 +111,24 @@
   </div>
 </div>
 
-<!-- Левая панель управления рейсами -->
 <div id="flights-panel"></div>
 
-<!-- Радиоэфир -->
 <div id="radio-log" class="panel">
   <div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">📻 РАДИОЭФИР ВЫШКИ</div>
   <div id="log-entries"></div>
 </div>
 
-<!-- Статистика -->
 <div id="stats-bar" class="panel">
   <div>Обслужено рейсов: <span id="stat-score" class="stat-val">0</span></div>
   <div>Свободно гейтов: <span id="stat-gates" class="stat-val">4 / 4</span></div>
   <div>ВПП: <span id="stat-rwy" class="stat-val" style="color:#34d399">СВОБОДНА</span></div>
 </div>
 
-<!-- Радар -->
 <div id="radar-box" class="panel">
   <canvas id="radar" width="190" height="190"></canvas>
   <div style="font-size:11px;color:#10b981;font-weight:700;">ATC RADAR • 25 KM</div>
 </div>
 
-<!-- Three.js + OrbitControls + GLTFLoader -->
 <script src="https://cloudflare.com"></script>
 <script src="https://jsdelivr.net"></script>
 <script src="https://jsdelivr.net"></script>
@@ -218,7 +206,6 @@ function setEnvironment(mode) {
 }
 
 // ================= ПОСТРОЕНИЕ АЭРОПОРТА =================
-// Трава / земля
 const ground = new THREE.Mesh(
   new THREE.PlaneGeometry(3000, 3000),
   new THREE.MeshStandardMaterial({ color: 0x2f5a36, roughness: 0.9 })
@@ -227,5 +214,19 @@ ground.rotation.x = -Math.PI / 2;
 ground.receiveShadow = true;
 scene.add(ground);
 
-// Перрон (бетон)
 const apron = new THREE.Mesh(
+  new THREE.BoxGeometry(220, 0.2, 120),
+  new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8 })
+);
+apron.position.set(0, 0.1, -35);
+apron.receiveShadow = true;
+scene.add(apron);
+
+const runway = new THREE.Mesh(
+  new THREE.BoxGeometry(620, 0.25, 34),
+  new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.7 })
+);
+runway.position.set(0, 0.12, 75);
+runway.receiveShadow = true;
+scene.add(runway);
+
