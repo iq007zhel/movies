@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plov Cat Messenger</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --bg: #0e1621;
+    --sidebar: #17212b;
+    --panel: #242f3d;
+    --accent: #f59e0b;
+    --accent-hover: #d97706;
+    --text: #f5f5f5;
+    --muted: #7f91a4;
+    --msg-out: #2b5278;
+    --msg-in: #182533;
+    --border: #0e1621;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; display: flex; }
+
+  /* AUTH SCREEN */
+  .auth-wrap {
+    position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+  }
+  .auth-card {
+    background: var(--sidebar); width: 100%; max-width: 400px; border-radius: 18px; padding: 32px 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; border: 1px solid rgba(255,255,255,0.06);
+  }
+  .auth-logo {
+    width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #f59e0b, #d97706);
+    display: flex; align-items: center; justify-content: center; font-size: 36px; margin: 0 auto 18px;
+  }
+  .auth-card h1 { font-size: 22px; margin-bottom: 8px; }
+  .auth-card p { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 22px; }
+  .input-box {
+    width: 100%; background: var(--panel); border: 1px solid rgba(255,255,255,0.1); color: var(--text);
+    padding: 14px 16px; border-radius: 12px; font-size: 15px; outline: none; margin-bottom: 14px; transition: .2s;
+  }
+  .input-box:focus { border-color: var(--accent); }
+  .btn-primary {
+    width: 100%; background: var(--accent); color: #0b0f17; border: none; padding: 14px; border-radius: 12px;
+    font-size: 15px; font-weight: 700; cursor: pointer; transition: .2s;
+  }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+  .link-btn {
+    display: inline-block; margin-top: 14px; color: var(--accent); font-size: 13px; cursor: pointer; background: none; border: none;
+  }
+  .status-msg { font-size: 13px; margin-top: 12px; line-height: 1.4; }
+  .status-ok { color: #4ade80; }
+  .status-err { color: #f87171; }
+  .hint-box {
+    background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.25);
+    border-radius: 12px; padding: 14px; font-size: 13px; color: #fcd34d; margin-top: 14px; line-height: 1.45;
+  }
+
+  /* APP LAYOUT */
+  .app { display: flex; width: 100%; height: 100%; }
+  .sidebar {
+    width: 320px; background: var(--sidebar); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; flex-shrink: 0;
+  }
+  .profile-bar {
+    padding: 14px 16px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--border);
+    cursor: pointer; transition: .15s;
+  }
+  .profile-bar:hover { background: rgba(255,255,255,0.03); }
+  .avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: #2b5278; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 18px; overflow: hidden; flex-shrink: 0; object-fit: cover;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .profile-info { flex: 1; min-width: 0; }
+  .profile-name { font-weight: 600; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .profile-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn {
+    background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 6px; border-radius: 8px;
+  }
+  .icon-btn:hover { background: var(--panel); color: var(--text); }
+
+  .search-wrap { padding: 10px 14px; display: flex; gap: 8px; }
+  .search-input {
+    flex: 1; background: var(--panel); border: none; border-radius: 10px; padding: 9px 12px;
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  .add-chat-btn {
+    background: var(--accent); color: #0b0f17; border: none; border-radius: 10px; width: 36px; height: 36px;
+    font-size: 20px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+  }
+
+  .chat-list { flex: 1; overflow-y: auto; }
+  .chat-item {
+    display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer; transition: .15s;
+  }
+  .chat-item:hover { background: rgba(255,255,255,0.04); }
+  .chat-item.active { background: #2b5278; }
+  .chat-meta { flex: 1; min-width: 0; }
+  .chat-top { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .chat-title { font-weight: 600; font-size: 14px; }
+  .chat-time { font-size: 11px; color: var(--muted); }
+  .chat-item.active .chat-time { color: #cbd5e1; }
+  .chat-preview { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chat-item.active .chat-preview { color: #e2e8f0; }
+
+  /* MAIN CHAT */
+  .main { flex: 1; display: flex; flex-direction: column; background: var(--bg); min-width: 0; }
+  .chat-header {
+    height: 60px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+    padding: 0 20px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .chat-header-info { display: flex; align-items: center; gap: 12px; }
+  .back-btn { display: none; background: none; border: none; color: var(--text); font-size: 20px; cursor: pointer; margin-right: 4px; }
+  .messages {
+    flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px;
+  }
+  .msg {
+    max-width: 72%; padding: 10px 14px; border-radius: 14px; font-size: 14px; line-height: 1.45; position: relative; word-wrap: break-word;
+  }
+  .msg.out { align-self: flex-end; background: var(--msg-out); border-bottom-right-radius: 4px; }
+  .msg.in { align-self: flex-start; background: var(--msg-in); border-bottom-left-radius: 4px; }
+  .msg img { max-width: 260px; border-radius: 10px; display: block; margin-bottom: 6px; }
+  .msg-time { font-size: 11px; color: rgba(255,255,255,0.55); text-align: right; margin-top: 4px; }
+
+  .composer {
+    background: var(--sidebar); padding: 12px 16px; display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--border);
+  }
+  .composer input[type="text"] {
+    flex: 1; background: var(--panel); border: none; border-radius: 12px; padding: 12px 14px;
+    color: var(--text); font-size: 14px; outline: none;
+  }
+  .send-btn {
+    background: var(--accent); color: #0b0f17; border: none; border-radius: 12px; padding: 11px 18px;
+    font-weight: 700; cursor: pointer;
+  }
+
+  /* MODAL */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--sidebar); width: 100%; max-width: 380px; border-radius: 16px; padding: 24px;
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .modal h3 { margin-bottom: 16px; font-size: 18px; }
+  .avatar-edit {
+    width: 88px; height: 88px; border-radius: 50%; background: var(--panel); margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center; font-size: 32px; overflow: hidden; cursor: pointer; position: relative;
+  }
+  .avatar-edit img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 16px; }
+  .btn-sec {
+    flex: 1; background: var(--panel); color: var(--text); border: none; padding: 12px; border-radius: 10px; cursor: pointer;
+  }
+
+  .hid { display: none !important; }
+
+  @media (max-width: 720px) {
+    .sidebar { width: 100%; }
+    .main { position: fixed; inset: 0; z-index: 50; transform: translateX(100%); transition: .2s; }
+    .main.mobile-open { transform: translateX(0); }
+    .back-btn { display: inline-block; }
+  }
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-logo">🐱</div>
+    <h1>Plov Cat Messenger</h1>
+    <p id="authSubtitle">Введи свою почту — мы отправим письмо с кнопкой мгновенного входа.</p>
+
+    <div id="stepEmail">
+      <input type="email" id="emailInput" class="input-box" placeholder="name@example.com" autocomplete="email">
+      <button id="sendLinkBtn" class="btn-primary" onclick="sendMagicLink()">Получить ссылку для входа</button>
+    </div>
+
+    <div id="stepWait" class="hid">
+      <div class="hint-box">
+        📩 Письмо отправлено на <b id="sentToEmail"></b>!<br><br>
+        Открой почту и нажми кнопку <b>«Confirm email address»</b> или <b>«Log In»</b> в письме — вход выполнится автоматически.
+      </div>
+      <button class="link-btn" onclick="resetAuthStep()">Указать другую почту</button>
+    </div>
+
+    <div id="authStatus" class="status-msg"></div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="app hid">
+  <div class="sidebar">
+    <div class="profile-bar" onclick="openProfileModal()">
+      <div class="avatar" id="myAvatar">🐱</div>
+      <div class="profile-info">
+        <div class="profile-name" id="myName">Пользователь</div>
+        <div class="profile-sub" id="myEmail">в сети</div>
+      </div>
+      <button class="icon-btn" title="Настройки профиля">⚙️</button>
+    </div>
+
+    <div class="search-wrap">
+      <input type="text" id="searchInput" class="search-input" placeholder="Поиск чатов..." oninput="renderChats()">
+      <button class="add-chat-btn" title="Новый чат" onclick="openNewChatModal()">+</button>
+    </div>
+
+    <div id="chatList" class="chat-list"></div>
+  </div>
+
+  <div id="mainChat" class="main">
+    <div class="chat-header">
+      <div class="chat-header-info">
+        <button class="back-btn" onclick="closeMobileChat()">←</button>
+        <div class="avatar" id="activeAvatar">⭐</div>
+        <div>
+          <div class="chat-title" id="activeTitle">Избранное</div>
+          <div class="profile-sub" id="activeStatus">облачное хранилище заметок</div>
+        </div>
+      </div>
+      <button class="icon-btn" title="Очистить историю" onclick="clearCurrentChat()">🗑️</button>
+    </div>
+
+    <div id="messagesBox" class="messages"></div>
+
+    <div class="composer">
+      <input type="file" id="imgInput" accept="image/*" class="hid" onchange="sendImage(event)">
+      <button class="icon-btn" title="Прикрепить фото" onclick="document.getElementById('imgInput').click()">📎</button>
+      <input type="text" id="msgInput" placeholder="Написать сообщение..." onkeydown="if(event.key==='Enter') sendText()">
+      <button class="send-btn" onclick="sendText()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div id="profileModal" class="modal-bg">
+  <div class="modal">
+    <h3>Мой профиль</h3>
+    <input type="file" id="avatarFile" accept="image/*" class="hid" onchange="handleAvatarUpload(event)">
+    <div class="avatar-edit" id="modalAvatarPreview" onclick="document.getElementById('avatarFile').click()" title="Нажми, чтобы сменить фото">🐱</div>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:14px;">Нажми на кружок, чтобы загрузить аватарку</p>
+    <input type="text" id="nameInput" class="input-box" placeholder="Твоё имя">
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal('profileModal')">Отмена</button>
+      <button class="btn-primary" style="flex:1;" onclick="saveProfile()">Сохранить</button>
+    </div>
+    <button class="link-btn" style="width:100%;color:#f87171;margin-top:16px;" onclick="logout()">Выйти из аккаунта</button>
+  </div>
+</div>
+
+<!-- NEW CHAT MODAL -->
+<div id="newChatModal" class="modal-bg">
+  <div class="modal">
+    <h3>Новый чат</h3>
+    <input type="text" id="newChatName" class="input-box" placeholder="Имя контакта или название">
+    <input type="email" id="newChatEmail" class="input-box" placeholder="Почта собеседника (необязательно)">
+    <div class="modal-actions">
+      <button class="btn-sec" onclick="closeModal('newChatModal')">Отмена</button>
+      <button class="btn-primary" style="flex:1;" onclick="createNewChat()">Создать</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = "https://tsncmkzaodzrswevtpfl.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_HLIvr-RQ8R7VyxjV26A91Q_FKpsyUOT";
+  const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  let currentUser = null;
+  let tempAvatarData = "";
+  let state = {
+    name: "",
+    avatar: "",
+    activeChatId: "saved",
+    chats: [
+      { id: "saved", title: "Избранное", status: "личные заметки и файлы", avatar: "⭐", messages: [] }
+    ]
+  };
+
+  function storageKey(uid) {
+    return "plov_msg_v4_" + uid;
+  }
+
+  function loadUserState(user) {
+    const raw = localStorage.getItem(storageKey(user.id));
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+    const meta = user.user_metadata || {};
+    if (meta.full_name && !state.name) state.name = meta.full_name;
+    if (meta.avatar_url && !state.avatar) state.avatar = meta.avatar_url;
+    if (!state.name) state.name = user.email.split("@")[0];
+  }
+
+  function saveUserState() {
+    if (!currentUser) return;
+    localStorage.setItem(storageKey(currentUser.id), JSON.stringify(state));
+  }
+
+  async function initAuth() {
+    sb.auth.onAuthStateChange((event, session) => {
+      if (session && session.user) {
+        enterApp(session.user);
+      }
+    });
+
+    const { data } = await sb.auth.getSession();
+    if (data && data.session && data.session.user) {
+      enterApp(data.session.user);
+    }
+  }
+
+  async function sendMagicLink() {
+    const email = document.getElementById("emailInput").value.trim();
+    const status = document.getElementById("authStatus");
+    const btn = document.getElementById("sendLinkBtn");
+
+    if (!email || !email.includes("@")) {
+      status.className = "status-msg status-err";
+      status.textContent = "Введи корректный адрес электронной почты.";
+      return;
+    }
+
+    btn.disabled = true;
+    status.className = "status-msg";
+    status.textContent = "Отправляем письмо...";
+
+    const redirectUrl = window.location.href.split("#")[0].split("?")[0];
+    const { error } = await sb.auth.signInWithOtp({
+      email: email,
+      options: { emailRedirectTo: redirectUrl }
+    });
+
+    btn.disabled = false;
+    if (error) {
+      status.className = "status-msg status-err";
+      status.textContent = "Ошибка: " + error.message;
+      return;
+    }
+
+    status.textContent = "";
+    document.getElementById("sentToEmail").textContent = email;
+    document.getElementById("stepEmail").classList.add("hid");
+    document.getElementById("stepWait").classList.remove("hid");
+  }
+
+  function resetAuthStep() {
+    document.getElementById("stepWait").classList.add("hid");
+    document.getElementById("stepEmail").classList.remove("hid");
+    document.getElementById("authStatus").textContent = "";
+  }
+
+  function enterApp(user) {
+    currentUser = user;
+    loadUserState(user);
+    document.getElementById("authScreen").classList.add("hid");
+    document.getElementById("appScreen").classList.remove("hid");
+    updateProfileUI();
+    renderChats();
+    openChat(state.activeChatId || "saved");
+  }
+
+  function updateProfileUI() {
+    document.getElementById("myName").textContent = state.name || "Пользователь";
+    document.getElementById("myEmail").textContent = currentUser ? currentUser.email : "в сети";
+    const av = document.getElementById("myAvatar");
+    if (state.avatar) {
+      av.innerHTML = `<img src="${state.avatar}" alt="avatar">`;
+    } else {
+      av.textContent = (state.name || "П")[0].toUpperCase();
+    }
+  }
+
+  function renderChats() {
+    const q = document.getElementById("searchInput").value.toLowerCase().trim();
+    const list = document.getElementById("chatList");
+    list.innerHTML = "";
+
+    state.chats
+      .filter(c => c.title.toLowerCase().includes(q))
+      .forEach(chat => {
+        const last = chat.messages[chat.messages.length - 1];
+        const preview = last ? (last.image ? "📷 Фотография" : last.text) : "Нет сообщений";
+        const time = last ? last.time : "";
+        const div = document.createElement("div");
+        div.className = "chat-item" + (chat.id === state.activeChatId ? " active" : "");
+        div.onclick = () => {
+          openChat(chat.id);
+          document.getElementById("mainChat").classList.add("mobile-open");
+        };
+        div.innerHTML = `
+          <div class="avatar">${chat.avatar || chat.title[0].toUpperCase()}</div>
+          <div class="chat-meta">
+            <div class="chat-top">
+              <div class="chat-title">${escapeHtml(chat.title)}</div>
+              <div class="chat-time">${time}</div>
+            </div>
+            <div class="chat-preview">${escapeHtml(preview)}</div>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+  }
+
+  function openChat(id) {
+    state.activeChatId = id;
+    saveUserState();
+    const chat = state.chats.find(c => c.id === id) || state.chats[0];
+    document.getElementById("activeTitle").textContent = chat.title;
+    document.getElementById("activeStatus").textContent = chat.status || "в сети";
+    document.getElementById("activeAvatar").textContent = chat.avatar || chat.title[0].toUpperCase();
+    renderChats();
+    renderMessages();
+  }
+
+  function closeMobileChat() {
+    document.getElementById("mainChat").classList.remove("mobile-open");
+  }
+
+  function renderMessages() {
+    const chat = state.chats.find(c => c.id === state.activeChatId) || state.chats[0];
+    const box = document.getElementById("messagesBox");
+    box.innerHTML = "";
+
+    chat.messages.forEach(m => {
+      const div = document.createElement("div");
+      div.className = "msg " + (m.out ? "out" : "in");
+      let html = "";
+      if (m.image) html += `<img src="${m.image}" alt="photo">`;
+      if (m.text) html += `<div>${escapeHtml(m.text)}</div>`;
+      html += `<div class="msg-time">${m.time}</div>`;
+      div.innerHTML = html;
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function nowTime() {
+    const d = new Date();
+    return d.getHours().toString().padStart(2, "0") + ":" + d.getMinutes().toString().padStart(2, "0");
+  }
+
+  function sendText() {
+    const inp = document.getElementById("msgInput");
+    const text = inp.value.trim();
+    if (!text) return;
+    const chat = state.chats.find(c => c.id === state.activeChatId);
+    chat.messages.push({ out: true, text: text, time: nowTime() });
+    inp.value = "";
+    saveUserState();
+    renderMessages();
+    renderChats();
+  }
+
+  function sendImage(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const max = 800;
+        let w = img.width, h = img.height;
+        if (w > max || h > max) {
+          if (w > h) { h = Math.round(h * max / w); w = max; }
+          else { w = Math.round(w * max / h); h = max; }
+        }
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+        const chat = state.chats.find(c => c.id === state.activeChatId);
+        chat.messages.push({ out: true, image: dataUrl, time: nowTime() });
+        saveUserState();
+        renderMessages();
+        renderChats();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  }
+
+  function clearCurrentChat() {
+    const chat = state.chats.find(c => c.id === state.activeChatId);
+    if (!chat) return;
+    chat.messages = [];
+    saveUserState();
+    renderMessages();
+    renderChats();
+  }
+
+  function openProfileModal() {
+    tempAvatarData = state.avatar || "";
+    document.getElementById("nameInput").value = state.name || "";
+    const prev = document.getElementById("modalAvatarPreview");
+    if (tempAvatarData) {
+      prev.innerHTML = `<img src="${tempAvatarData}" alt="avatar">`;
+    } else {
+      prev.textContent = (state.name || "П")[0].toUpperCase();
+    }
+    document.getElementById("profileModal").classList.add("open");
+  }
+
+  function handleAvatarUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        canvas.width = 200; canvas.height = 200;
+        const size = Math.min(img.width, img.height);
+        const sx = (img.width - size) / 2;
+        const sy = (img.height - size) / 2;
+        canvas.getContext("2d").drawImage(img, sx, sy, size, size, 0, 0, 200, 200);
+        tempAvatarData = canvas.toDataURL("image/jpeg", 0.85);
+        document.getElementById("modalAvatarPreview").innerHTML = `<img src="${tempAvatarData}" alt="avatar">`;
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  async function saveProfile() {
+    const newName = document.getElementById("nameInput").value.trim();
+    if (newName) state.name = newName;
+    state.avatar = tempAvatarData;
+    saveUserState();
+    updateProfileUI();
+    closeModal("profileModal");
+
+    if (currentUser) {
+      await sb.auth.updateUser({
+        data: { full_name: state.name, avatar_url: state.avatar }
+      });
+    }
+  }
+
+  function openNewChatModal() {
+    document.getElementById("newChatName").value = "";
+    document.getElementById("newChatEmail").value = "";
+    document.getElementById("newChatModal").classList.add("open");
+  }
+
+  function createNewChat() {
+    const name = document.getElementById("newChatName").value.trim();
+    const email = document.getElementById("newChatEmail").value.trim();
+    if (!name) return;
+    const id = "chat_" + Date.now();
+    state.chats.push({
+      id: id,
+      title: name,
+      status: email || "личный чат",
+      avatar: name[0].toUpperCase(),
+      messages: []
+    });
+    saveUserState();
+    closeModal("newChatModal");
+    openChat(id);
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+  }
+
+  async function logout() {
+    await sb.auth.signOut();
+    location.reload();
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+  }
+
+  initAuth();
+</script>
+</body>
+</html>
