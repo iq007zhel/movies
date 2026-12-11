@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Кошачья Рулетка — Plov Cat Pictures</title>
+<style>
+  :root {
+    --bg: #0f111a;
+    --card: #181b28;
+    --gold: #f5b041;
+    --gold-light: #ffd57e;
+    --ultra: #ff3b5c;
+    --text: #f4f6fb;
+    --muted: #9aa3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body {
+    background: radial-gradient(circle at top, #1d2236 0%, var(--bg) 75%);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  .header {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .studio-badge {
+    display: inline-block;
+    background: rgba(245, 176, 65, 0.15);
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .wheel-container {
+    position: relative;
+    width: 340px;
+    height: 340px;
+    margin: 14px auto 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    box-shadow: 0 0 0 8px #23283d, 0 0 35px rgba(245, 176, 65, 0.25);
+  }
+  .pointer {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 16px solid transparent;
+    border-right: 16px solid transparent;
+    border-top: 30px solid var(--gold);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));
+    z-index: 10;
+  }
+  .center-hub {
+    position: absolute;
+    width: 64px;
+    height: 64px;
+    background: radial-gradient(circle at 30% 30%, #2c324a, #121520);
+    border: 4px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.7);
+    z-index: 5;
+    user-select: none;
+  }
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 16px;
+  }
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 14px;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 14px 28px;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s;
+  }
+  button:active { transform: scale(0.96); }
+  .btn-spin {
+    background: linear-gradient(135deg, #f5b041, #e67e22);
+    color: #12141d;
+    box-shadow: 0 6px 20px rgba(245, 176, 65, 0.35);
+    font-size: 18px;
+    padding: 16px 36px;
+  }
+  .btn-spin:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .result-card {
+    background: var(--card);
+    border: 1px solid rgba(245, 176, 65, 0.35);
+    border-radius: 18px;
+    padding: 20px 24px;
+    max-width: 440px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+    display: none;
+    animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .result-card.show { display: block; }
+  .result-card.ultra {
+    background: linear-gradient(145deg, #2b1220 0%, #181b28 100%);
+    border: 2px solid var(--ultra);
+    box-shadow: 0 0 30px rgba(255, 59, 92, 0.45);
+  }
+  .cat-author {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+  .result-card.ultra .cat-author {
+    color: #ff6b84;
+    font-size: 14px;
+  }
+  .wish-text {
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .secret-code-box {
+    margin-top: 14px;
+    padding: 14px;
+    background: rgba(255, 59, 92, 0.15);
+    border: 1px dashed #ff6b84;
+    border-radius: 12px;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .code-pill {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 6px 14px;
+    background: #ff3b5c;
+    color: #fff;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    border-radius: 8px;
+    font-size: 16px;
+    user-select: all;
+  }
+  @keyframes popIn {
+    0% { opacity: 0; transform: scale(0.85) translateY(10px); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @media (max-width: 400px) {
+    .wheel-container { width: 290px; height: 290px; }
+    h1 { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="studio-badge">Plov Cat Pictures • Original Studio</div>
+    <h1>🎰 Кошачья Рулетка Пожеланий</h1>
+    <p class="subtitle">Крути барабан — испытай удачу и поймай ультраредкий сектор!</p>
+  </div>
+
+  <div class="wheel-container">
+    <div class="pointer"></div>
+    <canvas id="wheel" width="680" height="680"></canvas>
+    <div class="center-hub">🐾</div>
+  </div>
+
+  <div class="controls">
+    <button id="spinBtn" class="btn-spin">🎲 Крутить рулетку!</button>
+  </div>
+
+  <div id="resultCard" class="result-card">
+    <div id="catAuthor" class="cat-author">От Капитана Блэка</div>
+    <div id="wishText" class="wish-text">Текст пожелания</div>
+    <div id="secretBox" class="secret-code-box" style="display: none;"></div>
+  </div>
+
+<script>
+  const sectors = [
+    {
+      label: "🍲 Казан плова",
+      color: "#1f2538",
+      ultra: false,
+      cat: "🐈‍⬛ Капитан Блэк желает:",
+      wish: "Пусть в твоей жизни всегда будет полный казан горячего плова, верная команда рядом и ни одного закрытого ангара на пути!"
+    },
+    {
+      label: "🥩 Стейк удачи",
+      color: "#2b324b",
+      ultra: false,
+      cat: "🐈 Рыжик кричит с азартом:",
+      wish: "Пусть твои мечты сбываются быстрее, чем заводится старый заправщик! Желаю сочного настроения, как лучшие стейки из Аргентины!"
+    },
+    {
+      label: "🧭 Верный курс",
+      color: "#1f2538",
+      ultra: false,
+      cat: "🌫️ Серый Дымок подсказывает:",
+      wish: "Перед любым важным делом не забудь перевернуть навигатор! Желаю всегда попадать точно в цель и не сбиваться с верного пути!"
+    },
+    {
+      label: "👑 ИМЯ В ТИТРАХ",
+      color: "#8a152b",
+      ultra: true,
+      cat: "🚨 УЛЬТРАРЕДКИЙ ПРИЗ (ШАНС 2%) 🚨",
+      wish: "ПОЗДРАВЛЯЕМ! Твоё имя (или кличка твоего кота) попадёт в официальные титры нового фильма Plov Cat Pictures!"
+    },
+    {
+      label: "🐅 Прорыв дня",
+      color: "#2b324b",
+      ultra: false,
+      cat: "🐅 Тигр мурчит по-деловому:",
+      wish: "Никакие преграды тебя не остановят! Желаю смелости сносить любые закрытые ворота на пути к успеху и высыпаться на тёплом капоте!"
+    },
+    {
+      label: "✈️ Мягкая посадка",
+      color: "#1f2538",
+      ultra: false,
+      cat: "🤍 Белый кот передает:",
+      wish: "Даже если жизнь закрутит в крутой штопор — желаю всегда приземляться мягко, как настоящий кот на все четыре лапы!"
+    },
+    {
+      label: "⚡ Искра драйва",
+      color: "#2b324b",
+      ultra: false,
+      cat: "🐈‍⬛ Капитан Блэк подмигивает:",
+      wish: "Пусть в твоих глазах всегда горит яркая искра идей, а любая техника и дела запускаются с пол-оборота!"
+    },
+    {
+      label: "🎬 Главная роль",
+      color: "#1f2538",
+      ultra: false,
+      cat: "🎥 Вся пятёрка котов хором:",
+      wish: "Ты — главный герой своего блокбастера! Желаю крутых приключений, верных друзей и побольше поводов для громкого «Мяу!»"
+    }
+  ];
+
+  const canvas = document.getElementById("wheel");
+  const ctx = canvas.getContext("2d");
+  const spinBtn = document.getElementById("spinBtn");
+  const resultCard = document.getElementById("resultCard");
+  const catAuthor = document.getElementById("catAuthor");
+  const wishText = document.getElementById("wishText");
+  const secretBox = document.getElementById("secretBox");
+
+  const numSectors = sectors.length;
+  const arc = (2 * Math.PI) / numSectors;
+  let currentAngle = 0;
+  let isSpinning = false;
+
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  function playTick() {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(520, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(140, audioCtx.currentTime + 0.04);
+    gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + 0.04);
+  }
+
+  function playWin(isUltra) {
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = isUltra ? [523.25, 659.25, 783.99, 1046.50, 1318.51] : [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((freq, idx) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = isUltra ? "triangle" : "sine";
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
+      gain.gain.setValueAtTime(0.18, audioCtx.currentTime + idx * 0.09);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.4);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + idx * 0.09);
+      osc.stop(audioCtx.currentTime + idx * 0.09 + 0.4);
+    });
+  }
+
+  function drawWheel() {
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2;
+    const radius = cx - 10;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = 0; i < numSectors; i++) {
+      const angle = currentAngle + i * arc;
+      ctx.beginPath();
+      ctx.fillStyle = sectors[i].color;
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, radius, angle, angle + arc);
+      ctx.lineTo(cx, cy);
+      ctx.fill();
+
+      ctx.lineWidth = sectors[i].ultra ? 5 : 3;
+      ctx.strokeStyle = sectors[i].ultra ? "#ff6b84" : "#f5b041";
+      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(angle + arc / 2);
+      ctx.textAlign = "right";
+      ctx.fillStyle = sectors[i].ultra ? "#ffffff" : "#ffd57e";
+      ctx.font = sectors[i].ultra ? "900 25px -apple-system, BlinkMacSystemFont, sans-serif" : "bold 25px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillText(sectors[i].label, radius - 30, 9);
+      ctx.restore();
+    }
+  }
+
+  drawWheel();
+
+  function pickTargetSector() {
+    const roll = Math.random();
+    if (roll < 0.02) {
+      return 3;
+    }
+    const commonIndices = [0, 1, 2, 4, 5, 6, 7];
+    return commonIndices[Math.floor(Math.random() * commonIndices.length)];
+  }
+
+  spinBtn.addEventListener("click", () => {
+    if (isSpinning) return;
+    isSpinning = true;
+    spinBtn.disabled = true;
+    resultCard.classList.remove("show", "ultra");
+    secretBox.style.display = "none";
+
+    const chosenIndex = pickTargetSector();
+    const sectorCenter = chosenIndex * arc + arc / 2;
+    const jitter = (Math.random() - 0.5) * (arc * 0.65);
+    let desiredNormalized = (1.5 * Math.PI - sectorCenter + jitter) % (2 * Math.PI);
+    if (desiredNormalized < 0) desiredNormalized += 2 * Math.PI;
+
+    const currentNormalized = ((currentAngle % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    let delta = desiredNormalized - currentNormalized;
+    if (delta <= 0) delta += 2 * Math.PI;
+
+    const extraSpins = (5 + Math.floor(Math.random() * 3)) * 2 * Math.PI;
+    const targetAngle = currentAngle + extraSpins + delta;
+
+    const duration = 4300;
+    const startTime = performance.now();
+    const startAngle = currentAngle;
+    let lastSectorIndex = -1;
+
+    function animate(now) {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const ease = 1 - Math.pow(1 - progress, 4);
+      currentAngle = startAngle + (targetAngle - startAngle) * ease;
+      drawWheel();
+
+      const normalized = ((1.5 * Math.PI - currentAngle) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
+      const currentIndex = Math.floor(normalized / arc);
+
+      if (currentIndex !== lastSectorIndex) {
+        playTick();
+        lastSectorIndex = currentIndex;
+      }
+
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      } else {
+        isSpinning = false;
+        spinBtn.disabled = false;
+        const winner = sectors[chosenIndex];
+        playWin(winner.ultra);
+        catAuthor.textContent = winner.cat;
+        wishText.textContent = winner.wish;
+
+        if (winner.ultra) {
+          resultCard.classList.add("ultra");
+          const randomNum = Math.floor(100 + Math.random() * 900);
+          secretBox.style.display = "block";
+          secretBox.innerHTML = `
+            <strong>Как забрать приз:</strong><br>
+            Сделай скриншот этого окна и напиши <b>в комментарии под закреплённым постом</b> в группе ВК <b>Plov Cat Pictures</b> своё имя (или кличку кота) вместе с этим кодом:<br>
+            <span class="code-pill">TITRY-YP80-${randomNum}</span>
+          `;
+        }
+
+        resultCard.classList.add("show");
+      }
+    }
+
+    requestAnimationFrame(animate);
+  });
+</script>
+</body>
+</html>
