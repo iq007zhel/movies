@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>КотоЛинго — Учи 5 языков с котами</title>
+<title>КотоЛинго — 5 языков и 4 кота</title>
 <style>
   :root {
-    --bg: #f7f9fc;
+    --bg: #f4f7fa;
     --card: #ffffff;
     --primary: #58cc02;
     --primary-dark: #46a302;
@@ -78,7 +78,7 @@
   .stats {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
     font-weight: 800;
     font-size: 15px;
   }
@@ -104,7 +104,6 @@
     font-size: 15px;
     cursor: pointer;
     color: var(--muted);
-    transition: all 0.15s;
   }
 
   .nav-tab.active {
@@ -142,12 +141,11 @@
     height: 170px;
     flex-shrink: 0;
     position: relative;
-    transition: transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
-    will-change: transform;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
 
-  .cat-actor.off-left { transform: translateX(-240px) rotate(-12deg); }
-  .cat-actor.off-right { transform: translateX(650px) rotate(12deg); }
+  .cat-actor.off-left { transform: translateX(-250px) rotate(-12deg); }
+  .cat-actor.off-right { transform: translateX(700px) rotate(12deg); }
   .cat-actor.on-stage { transform: translateX(0) rotate(0deg); }
   .cat-actor.bounce { animation: catBounce 0.5s ease; }
   .cat-actor.shake { animation: catShake 0.45s ease; }
@@ -186,14 +184,14 @@
     height: 16px;
     left: 50%;
     top: 58%;
-    transform: translate(-50%, -50%) scaleY(0.25);
+    transform: translate(-50%, -50%) scaleY(0.2);
     transform-origin: center top;
     transition: transform 0.07s ease-out;
     pointer-events: none;
     z-index: 5;
   }
 
-  .cat-mouth.open { transform: translate(-50%, -50%) scaleY(1.15); }
+  .cat-mouth.open { transform: translate(-50%, -50%) scaleY(1.2); }
   .cat-mouth.half { transform: translate(-50%, -50%) scaleY(0.65); }
 
   .cat-badge {
@@ -223,7 +221,6 @@
     border: 2px solid var(--border);
     border-radius: 18px;
     padding: 14px 18px;
-    position: relative;
     display: flex;
     align-items: center;
     gap: 12px;
@@ -246,17 +243,8 @@
   }
   .speak-btn:active { transform: translateY(2px); }
 
-  .phrase-target {
-    font-size: 19px;
-    font-weight: 800;
-    color: var(--text);
-  }
-
-  .phrase-sub {
-    font-size: 14px;
-    color: var(--muted);
-    font-weight: 600;
-  }
+  .phrase-target { font-size: 19px; font-weight: 800; color: var(--text); }
+  .phrase-sub { font-size: 14px; color: var(--muted); font-weight: 600; }
 
   .peek-cat {
     position: fixed;
@@ -273,13 +261,8 @@
     z-index: 200;
     pointer-events: none;
   }
-
   .peek-cat.show { bottom: 0; }
-  .peek-cat-msg {
-    font-size: 13px;
-    font-weight: 800;
-    margin-bottom: 4px;
-  }
+  .peek-cat-msg { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
 
   .levels-grid {
     display: grid;
@@ -296,23 +279,11 @@
     padding: 16px;
     text-align: center;
     cursor: pointer;
-    transition: transform 0.15s;
   }
-  .level-card:hover { transform: translateY(-2px); }
-  .level-card.active {
-    border-color: var(--primary);
-    background: #f3ffe8;
-  }
+  .level-card.active { border-color: var(--primary); background: #f3ffe8; }
   .level-icon { font-size: 32px; margin-bottom: 6px; }
   .level-title { font-weight: 800; font-size: 15px; }
   .level-desc { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-  .quiz-card {
-    background: #fff;
-    border: 2px solid var(--border);
-    border-radius: 22px;
-    padding: 20px;
-  }
 
   .answer-zone {
     min-height: 62px;
@@ -322,7 +293,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    background: #f8fafc;
+    background: #fff;
     margin-bottom: 14px;
     align-items: center;
   }
@@ -345,9 +316,7 @@
     font-size: 16px;
     cursor: pointer;
     user-select: none;
-    transition: all 0.1s;
   }
-  .word-chip:active { transform: translateY(2px); border-bottom-width: 2px; }
   .word-chip.used { opacity: 0.35; pointer-events: none; }
 
   .action-btn {
@@ -362,13 +331,24 @@
     color: #fff;
     border-bottom: 4px solid var(--primary-dark);
     text-transform: uppercase;
-    letter-spacing: 0.5px;
   }
   .action-btn:disabled {
     background: #e5e5e5;
     border-bottom-color: #cccccc;
     color: #999;
     cursor: not-allowed;
+  }
+
+  .next-btn {
+    background: var(--secondary);
+    color: #fff;
+    border: none;
+    border-bottom: 4px solid var(--secondary-dark);
+    padding: 9px 16px;
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 14px;
+    cursor: pointer;
   }
 
   .feedback-banner {
@@ -384,11 +364,7 @@
   .feedback-banner.ok { display: flex; background: #d7ffb8; color: #3b8700; }
   .feedback-banner.err { display: flex; background: #ffdfe0; color: #ea2b2b; }
 
-  .phrase-list {
-    display: grid;
-    gap: 10px;
-  }
-
+  .phrase-list { display: grid; gap: 10px; }
   .phrase-item {
     background: #fff;
     border: 2px solid var(--border);
@@ -399,7 +375,6 @@
     justify-content: space-between;
     gap: 12px;
     cursor: pointer;
-    transition: border-color 0.15s;
   }
   .phrase-item:hover { border-color: var(--secondary); }
 
@@ -409,7 +384,6 @@
     gap: 14px;
     margin-bottom: 20px;
   }
-
   .story-card {
     background: #fff;
     border: 2px solid var(--border);
@@ -421,13 +395,7 @@
   }
   .story-card.active { border-color: var(--accent); background: #fff9eb; }
 
-  .story-feed {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    margin-bottom: 18px;
-  }
-
+  .story-feed { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
   .story-line {
     display: flex;
     align-items: flex-start;
@@ -438,11 +406,7 @@
     padding: 12px 16px;
     animation: slideUp 0.35s ease;
   }
-
-  @keyframes slideUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 
   .story-line-avatar {
     width: 46px;
@@ -458,3 +422,19 @@
 
   .story-quiz-box {
     background: #fff9eb;
+    border: 2px solid var(--accent);
+    border-radius: 18px;
+    padding: 16px;
+  }
+  .quiz-opt {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    font-weight: 700;
+    cursor: pointer;
+  }
